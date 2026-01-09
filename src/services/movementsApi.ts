@@ -1,24 +1,11 @@
-const RAW_BASE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:8000/api/v1";
-
-const resolveBaseUrl = () => {
-  const trimmed = RAW_BASE_URL.trim();
-  if (!trimmed) {
-    throw new Error(
-      "[movementsApi] NEXT_PUBLIC_BASE_URL no está configurada. Revisa el archivo .env."
-    );
-  }
-  return trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed;
-};
-
-const BASE_URL = resolveBaseUrl();
+import { buildUrl } from "@/api/config";
 
 export type MovementType = "ingreso" | "uso" | "traspaso" | "ajuste";
 
 export type MovimientoCreatePayload = {
   tipo: MovementType;
   producto_id: number;
-  cantidad: number;
+  cantidad: number | string;
   from_locacion_id?: number | null;
   to_locacion_id?: number | null;
   persona_id?: number | null;
@@ -26,23 +13,20 @@ export type MovimientoCreatePayload = {
   nota?: string | null;
 };
 
-export type MovimientoOut = MovimientoCreatePayload & {
+export type MovimientoOut = Omit<MovimientoCreatePayload, "cantidad"> & {
   id: number;
-  created_at: string;
+  fecha: string;
+  cantidad: string;
 };
 
 export type ProductoCatalogItem = {
   id: number;
   nombre: string;
   sku?: string | null;
-  uom?: {
-    id: number;
-    nombre: string;
-    abreviatura?: string | null;
-  } | null;
-  uom_id?: number | null;
-  uom_nombre?: string | null;
-  uom_abreviatura?: string | null;
+  activo?: boolean;
+  marca_id?: number | null;
+  categoria_id?: number | null;
+  uom_id: number;
 };
 
 export type UomCatalogItem = {
@@ -50,12 +34,13 @@ export type UomCatalogItem = {
   nombre: string;
   abreviatura?: string | null;
   descripcion?: string | null;
+  activa?: boolean;
 };
 
 export type LocacionCatalogItem = {
   id: number;
   nombre: string;
-  codigo?: string | null;
+  activa?: boolean;
 };
 
 export type PersonaCatalogItem = {
@@ -63,11 +48,13 @@ export type PersonaCatalogItem = {
   nombre: string;
   apellidos?: string | null;
   area?: string | null;
+  activa?: boolean;
 };
 
 export type ProveedorCatalogItem = {
   id: number;
   nombre: string;
+  activa?: boolean;
   razon_social?: string | null;
 };
 
@@ -134,7 +121,7 @@ const buildApiError = async (response: Response): Promise<ApiErrorDetail> => {
 
 const request = async <T>(path: string, options: RequestOptions = {}) => {
   const queryString = buildQueryString(options.query);
-  const url = `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}${queryString}`;
+  const url = `${buildUrl(path)}${queryString}`;
   const init: RequestInit = {
     method: options.method ?? "GET",
     headers: {
@@ -170,35 +157,35 @@ const normalizeListResponse = <T>(payload: unknown): T[] => {
 };
 
 const listProductos = async (): Promise<ProductoCatalogItem[]> => {
-  const response = await request<unknown>("/productos", {
+  const response = await request<unknown>("/productos/", {
     query: { skip: 0, limit: 500 },
   });
   return normalizeListResponse<ProductoCatalogItem>(response);
 };
 
 const listLocaciones = async (): Promise<LocacionCatalogItem[]> => {
-  const response = await request<unknown>("/locaciones", {
+  const response = await request<unknown>("/locaciones/", {
     query: { skip: 0, limit: 500 },
   });
   return normalizeListResponse<LocacionCatalogItem>(response);
 };
 
 const listPersonas = async (): Promise<PersonaCatalogItem[]> => {
-  const response = await request<unknown>("/personas", {
+  const response = await request<unknown>("/personas/", {
     query: { skip: 0, limit: 500 },
   });
   return normalizeListResponse<PersonaCatalogItem>(response);
 };
 
 const listProveedores = async (): Promise<ProveedorCatalogItem[]> => {
-  const response = await request<unknown>("/proveedores", {
+  const response = await request<unknown>("/proveedores/", {
     query: { skip: 0, limit: 500 },
   });
   return normalizeListResponse<ProveedorCatalogItem>(response);
 };
 
 const listUoms = async (): Promise<UomCatalogItem[]> => {
-  const response = await request<unknown>("/uoms", {
+  const response = await request<unknown>("/uoms/", {
     query: { skip: 0, limit: 500 },
   });
   return normalizeListResponse<UomCatalogItem>(response);
@@ -215,7 +202,7 @@ const getStock = async (
   locacionId?: number | null,
   signal?: AbortSignal
 ) => {
-  const response = await request<unknown>("/stock", {
+  const response = await request<unknown>("/stock/", {
     query: {
       producto_id: productoId,
       locacion_id: locacionId ?? undefined,
@@ -227,7 +214,7 @@ const getStock = async (
 };
 
 const createMovimiento = (payload: MovimientoCreatePayload) =>
-  request<MovimientoOut>("/movimientos", {
+  request<MovimientoOut>("/movimientos/", {
     method: "POST",
     body: payload,
   });
@@ -256,3 +243,4 @@ export type CatalogMap = {
   proveedores: ProveedorCatalogItem;
   uoms: UomCatalogItem;
 };
+

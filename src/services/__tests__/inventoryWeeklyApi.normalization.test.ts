@@ -26,7 +26,7 @@ describe("inventoryWeeklyApi normalization", () => {
     expect(normalized).toEqual({
       fecha: "2025-03-02",
       stock: 10,
-      estado: "alto",
+      estado: "bajo",
     });
   });
 
@@ -50,6 +50,6 @@ describe("inventoryWeeklyApi normalization", () => {
       stock: 10,
       estado: "bajo",
     });
-    expect(product.dias[1].estado).toBe("alto");
+    expect(product.dias[1].estado).toBe("critico");
   });
 });

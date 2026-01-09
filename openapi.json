@@ -1,0 +1,3603 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Inventario FastAPI MVP", "version": "0.1.0" },
+  "paths": {
+    "/api/v2/auth/token": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Login Access Token",
+        "operationId": "login_access_token_api_v2_auth_token_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_login_access_token_api_v2_auth_token_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Token" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/register": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Register Tenant And User",
+        "operationId": "register_tenant_and_user_api_v2_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/auth/me": {
+      "get": {
+        "tags": ["auth"],
+        "summary": "Read Current User",
+        "operationId": "read_current_user_api_v2_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserOut" }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
+    "/api/v2/users/": {
+      "get": {
+        "tags": ["users"],
+        "summary": "List Users",
+        "operationId": "list_users_api_v2_users__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/UserOut" },
+                  "title": "Response List Users Api V2 Users  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["users"],
+        "summary": "Create User",
+        "operationId": "create_user_api_v2_users__post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UserCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/productos/": {
+      "get": {
+        "tags": ["productos"],
+        "summary": "Read Productos",
+        "operationId": "read_productos_api_v2_productos__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ProductoOut" },
+                  "title": "Response Read Productos Api V2 Productos  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["productos"],
+        "summary": "Create Producto",
+        "operationId": "create_producto_api_v2_productos__post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProductoCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductoOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/productos/{producto_id}": {
+      "get": {
+        "tags": ["productos"],
+        "summary": "Read Producto",
+        "operationId": "read_producto_api_v2_productos__producto_id__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "producto_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Producto Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductoOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["productos"],
+        "summary": "Update Producto",
+        "operationId": "update_producto_api_v2_productos__producto_id__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "producto_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Producto Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProductoUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductoOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["productos"],
+        "summary": "Delete Producto",
+        "operationId": "delete_producto_api_v2_productos__producto_id__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "producto_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Producto Id" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/marcas/": {
+      "get": {
+        "tags": ["marcas"],
+        "summary": "Read Marcas",
+        "operationId": "read_marcas_api_v2_marcas__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/MarcaOut" },
+                  "title": "Response Read Marcas Api V2 Marcas  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["marcas"],
+        "summary": "Create Marca",
+        "operationId": "create_marca_api_v2_marcas__post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MarcaCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MarcaOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/marcas/{marca_id}": {
+      "get": {
+        "tags": ["marcas"],
+        "summary": "Read Marca",
+        "operationId": "read_marca_api_v2_marcas__marca_id__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "marca_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Marca Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MarcaOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["marcas"],
+        "summary": "Update Marca",
+        "operationId": "update_marca_api_v2_marcas__marca_id__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "marca_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Marca Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MarcaUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MarcaOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["marcas"],
+        "summary": "Delete Marca",
+        "operationId": "delete_marca_api_v2_marcas__marca_id__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "marca_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Marca Id" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/categorias/": {
+      "get": {
+        "tags": ["categorias"],
+        "summary": "Read Categorias",
+        "operationId": "read_categorias_api_v2_categorias__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CategoriaOut" },
+                  "title": "Response Read Categorias Api V2 Categorias  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["categorias"],
+        "summary": "Create Categoria",
+        "operationId": "create_categoria_api_v2_categorias__post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoriaCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoriaOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/categorias/{categoria_id}": {
+      "get": {
+        "tags": ["categorias"],
+        "summary": "Read Categoria",
+        "operationId": "read_categoria_api_v2_categorias__categoria_id__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "categoria_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Categoria Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoriaOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["categorias"],
+        "summary": "Update Categoria",
+        "operationId": "update_categoria_api_v2_categorias__categoria_id__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "categoria_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Categoria Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoriaUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoriaOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["categorias"],
+        "summary": "Delete Categoria",
+        "operationId": "delete_categoria_api_v2_categorias__categoria_id__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "categoria_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Categoria Id" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/uoms/": {
+      "get": {
+        "tags": ["unidades"],
+        "summary": "Read Uoms",
+        "operationId": "read_uoms_api_v2_uoms__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/UOMOut" },
+                  "title": "Response Read Uoms Api V2 Uoms  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["unidades"],
+        "summary": "Create Uom",
+        "operationId": "create_uom_api_v2_uoms__post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UOMCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UOMOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/uoms/{uom_id}": {
+      "get": {
+        "tags": ["unidades"],
+        "summary": "Read Uom",
+        "operationId": "read_uom_api_v2_uoms__uom_id__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "uom_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Uom Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UOMOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["unidades"],
+        "summary": "Update Uom",
+        "operationId": "update_uom_api_v2_uoms__uom_id__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "uom_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Uom Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UOMUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UOMOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["unidades"],
+        "summary": "Delete Uom",
+        "operationId": "delete_uom_api_v2_uoms__uom_id__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "uom_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Uom Id" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/locaciones/": {
+      "get": {
+        "tags": ["locaciones"],
+        "summary": "Read Locaciones",
+        "operationId": "read_locaciones_api_v2_locaciones__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/LocacionOut" },
+                  "title": "Response Read Locaciones Api V2 Locaciones  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["locaciones"],
+        "summary": "Create Locacion",
+        "operationId": "create_locacion_api_v2_locaciones__post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LocacionCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LocacionOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/locaciones/{locacion_id}": {
+      "put": {
+        "tags": ["locaciones"],
+        "summary": "Update Locacion",
+        "operationId": "update_locacion_api_v2_locaciones__locacion_id__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "locacion_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Locacion Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LocacionUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LocacionOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/personas/": {
+      "get": {
+        "tags": ["personas"],
+        "summary": "Read Personas",
+        "operationId": "read_personas_api_v2_personas__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PersonaOut" },
+                  "title": "Response Read Personas Api V2 Personas  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["personas"],
+        "summary": "Create Persona",
+        "operationId": "create_persona_api_v2_personas__post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PersonaCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PersonaOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/personas/{persona_id}": {
+      "get": {
+        "tags": ["personas"],
+        "summary": "Read Persona",
+        "operationId": "read_persona_api_v2_personas__persona_id__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "persona_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Persona Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PersonaOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["personas"],
+        "summary": "Update Persona",
+        "operationId": "update_persona_api_v2_personas__persona_id__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "persona_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Persona Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PersonaUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PersonaOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["personas"],
+        "summary": "Delete Persona",
+        "operationId": "delete_persona_api_v2_personas__persona_id__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "persona_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Persona Id" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/proveedores/": {
+      "get": {
+        "tags": ["proveedores"],
+        "summary": "Read Proveedores",
+        "operationId": "read_proveedores_api_v2_proveedores__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ProveedorOut" },
+                  "title": "Response Read Proveedores Api V2 Proveedores  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["proveedores"],
+        "summary": "Create Proveedor",
+        "operationId": "create_proveedor_api_v2_proveedores__post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProveedorCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProveedorOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/proveedores/{proveedor_id}": {
+      "get": {
+        "tags": ["proveedores"],
+        "summary": "Read Proveedor",
+        "operationId": "read_proveedor_api_v2_proveedores__proveedor_id__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "proveedor_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Proveedor Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProveedorOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["proveedores"],
+        "summary": "Update Proveedor",
+        "operationId": "update_proveedor_api_v2_proveedores__proveedor_id__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "proveedor_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Proveedor Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProveedorUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProveedorOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["proveedores"],
+        "summary": "Delete Proveedor",
+        "operationId": "delete_proveedor_api_v2_proveedores__proveedor_id__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "proveedor_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Proveedor Id" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Successful Response" },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/movimientos/": {
+      "get": {
+        "tags": ["movimientos"],
+        "summary": "Read Movimientos",
+        "operationId": "read_movimientos_api_v2_movimientos__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "producto_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "title": "Producto Id"
+            }
+          },
+          {
+            "name": "locacion_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "title": "Locacion Id"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "$ref": "#/components/schemas/TipoMovimiento" },
+                { "type": "null" }
+              ],
+              "title": "Tipo"
+            }
+          },
+          {
+            "name": "persona_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "title": "Persona Id"
+            }
+          },
+          {
+            "name": "proveedor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "title": "Proveedor Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/MovimientoOut" },
+                  "title": "Response Read Movimientos Api V2 Movimientos  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["movimientos"],
+        "summary": "Create Movimiento",
+        "operationId": "create_movimiento_api_v2_movimientos__post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MovimientoCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MovimientoOut" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/movimientos/producto/{producto_id}": {
+      "get": {
+        "tags": ["movimientos"],
+        "summary": "Read Movimientos Por Producto",
+        "operationId": "read_movimientos_por_producto_api_v2_movimientos_producto__producto_id__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "producto_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Producto Id" }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/MovimientoOut" },
+                  "title": "Response Read Movimientos Por Producto Api V2 Movimientos Producto  Producto Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/movimientos/dia": {
+      "get": {
+        "tags": ["movimientos"],
+        "summary": "Read Movimientos Por Dia",
+        "operationId": "read_movimientos_por_dia_api_v2_movimientos_dia_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "date" },
+                { "type": "null" }
+              ],
+              "description": "Fecha (UTC) para filtrar los movimientos. Si se omite se usa el dia actual.",
+              "title": "Fecha"
+            },
+            "description": "Fecha (UTC) para filtrar los movimientos. Si se omite se usa el dia actual."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/MovimientoOut" },
+                  "title": "Response Read Movimientos Por Dia Api V2 Movimientos Dia Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/stock/": {
+      "get": {
+        "tags": ["stock"],
+        "summary": "Read Stock",
+        "operationId": "read_stock_api_v2_stock__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "producto_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "title": "Producto Id"
+            }
+          },
+          {
+            "name": "locacion_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "title": "Locacion Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/StockItem" },
+                  "title": "Response Read Stock Api V2 Stock  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/stock/locaciones": {
+      "get": {
+        "tags": ["stock"],
+        "summary": "Read Inventario Locaciones",
+        "operationId": "read_inventario_locaciones_api_v2_stock_locaciones_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "include_zero",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Incluir productos con stock cero",
+              "default": false,
+              "title": "Include Zero"
+            },
+            "description": "Incluir productos con stock cero"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InventarioLocacion"
+                  },
+                  "title": "Response Read Inventario Locaciones Api V2 Stock Locaciones Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/stock/total-diario": {
+      "get": {
+        "tags": ["stock"],
+        "summary": "Read Inventario Total Por Dia",
+        "operationId": "read_inventario_total_por_dia_api_v2_stock_total_diario_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "date" },
+                { "type": "null" }
+              ],
+              "description": "Fecha (UTC) para calcular el inventario acumulado. Si se omite se usa el dia actual.",
+              "title": "Fecha"
+            },
+            "description": "Fecha (UTC) para calcular el inventario acumulado. Si se omite se usa el dia actual."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InventarioTotalDia" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/stock/weekly": {
+      "get": {
+        "tags": ["stock"],
+        "summary": "Read Inventario Semanal",
+        "operationId": "read_inventario_semanal_api_v2_stock_weekly_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "format": "date" },
+                { "type": "null" }
+              ],
+              "description": "Fecha de inicio de la semana (lunes). Si se omite se usa la semana actual.",
+              "title": "Start Date"
+            },
+            "description": "Fecha de inicio de la semana (lunes). Si se omite se usa la semana actual."
+          },
+          {
+            "name": "weeks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 4,
+              "minimum": 1,
+              "description": "Cantidad de semanas consecutivas a incluir en el cálculo.",
+              "default": 1,
+              "title": "Weeks"
+            },
+            "description": "Cantidad de semanas consecutivas a incluir en el cálculo."
+          },
+          {
+            "name": "categoria_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "array", "items": { "type": "integer" } },
+                { "type": "null" }
+              ],
+              "title": "Categoria Id"
+            }
+          },
+          {
+            "name": "producto_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "array", "items": { "type": "integer" } },
+                { "type": "null" }
+              ],
+              "title": "Producto Id"
+            }
+          },
+          {
+            "name": "include_zero",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Incluir productos sin movimientos o stock.",
+              "default": false,
+              "title": "Include Zero"
+            },
+            "description": "Incluir productos sin movimientos o stock."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyInventoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/dashboard/summary": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "KPIs recientes del inventario",
+        "description": "Devuelve métricas clave de los últimos 7 y 30 días para alimentar el dashboard.",
+        "operationId": "dashboard_summary_api_v2_dashboard_summary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummaryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
+    "/api/v2/dashboard/recent-movements": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Últimos movimientos",
+        "description": "Lista los movimientos más recientes con contexto listo para UI, ordenados de más nuevo a más antiguo.",
+        "operationId": "recent_movements_api_v2_dashboard_recent_movements_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "Cantidad de registros a devolver.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "Cantidad de registros a devolver."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Desplazamiento para paginar los registros.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Desplazamiento para paginar los registros."
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "$ref": "#/components/schemas/TipoMovimiento" },
+                { "type": "null" }
+              ],
+              "description": "Filtra por tipo de movimiento. Opcional y listo para ajustes posteriores.",
+              "title": "Tipo"
+            },
+            "description": "Filtra por tipo de movimiento. Opcional y listo para ajustes posteriores."
+          },
+          {
+            "name": "locacion_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "description": "Filtra los movimientos donde participe la locación (origen o destino).",
+              "title": "Locacion Id"
+            },
+            "description": "Filtra los movimientos donde participe la locación (origen o destino)."
+          },
+          {
+            "name": "producto_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "description": "Filtra por producto específico.",
+              "title": "Producto Id"
+            },
+            "description": "Filtra por producto específico."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecentMovementsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/dashboard/stock-by-location": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Stock agregado por locación",
+        "description": "Resume la vista de stock actual agrupando por locación para mostrar la distribución del inventario.",
+        "operationId": "stock_by_location_api_v2_dashboard_stock_by_location_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockByLocationResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
+    "/api/v2/dashboard/top-used-products": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Top productos consumidos",
+        "description": "Entrega los productos con mayor uso en el rango de días indicado para identificar tendencias de consumo.",
+        "operationId": "top_used_products_api_v2_dashboard_top_used_products_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "description": "Rango de días hacia atrás a considerar.",
+              "default": 30,
+              "title": "Days"
+            },
+            "description": "Rango de días hacia atrás a considerar."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Cantidad máxima de productos en la respuesta.",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Cantidad máxima de productos en la respuesta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUsedProductsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/dashboard/top-categories": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Top categorias con mas movimiento",
+        "description": "Agrupa movimientos por categoria de producto para detectar las que mueven mayor volumen en el rango indicado.",
+        "operationId": "top_categories_api_v2_dashboard_top_categories_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "description": "Rango de dias hacia atras a considerar.",
+              "default": 30,
+              "title": "Days"
+            },
+            "description": "Rango de dias hacia atras a considerar."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Cantidad maxima de categorias en la respuesta.",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "Cantidad maxima de categorias en la respuesta."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopCategoriesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/dashboard/adjustments-monitor": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Monitor de ajustes",
+        "description": "Controla la actividad de ajustes recientes, incluyendo totales y los actores más frecuentes.",
+        "operationId": "adjustments_monitor_api_v2_dashboard_adjustments_monitor_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "description": "Rango de días a analizar.",
+              "default": 30,
+              "title": "Days"
+            },
+            "description": "Rango de días a analizar."
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "description": "Cantidad de productos y locaciones destacados.",
+              "default": 3,
+              "title": "Top"
+            },
+            "description": "Cantidad de productos y locaciones destacados."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdjustmentsMonitorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/weekly-stock": {
+      "get": {
+        "tags": ["Weekly Stock"],
+        "summary": "Get Weekly Stock View",
+        "description": "Obtiene el reporte de stock semanal por categorías.\n\n- **week_start**: Fecha del lunes de la semana a consultar (YYYY-MM-DD)\n- **categories**: IDs de categorías separados por coma. Si no se especifica, trae todas.",
+        "operationId": "get_weekly_stock_view_api_v2_weekly_stock_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "week_start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Fecha de inicio de semana (lunes) YYYY-MM-DD",
+              "title": "Week Start"
+            },
+            "description": "Fecha de inicio de semana (lunes) YYYY-MM-DD"
+          },
+          {
+            "name": "categories",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "description": "IDs de categorías separados por coma (ej: 1,2,3)",
+              "title": "Categories"
+            },
+            "description": "IDs de categorías separados por coma (ej: 1,2,3)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WeeklyStockResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/weekly-stock/csv": {
+      "get": {
+        "tags": ["Weekly Stock"],
+        "summary": "Export Weekly Stock Csv",
+        "description": "Exporta el reporte de stock semanal a CSV.",
+        "operationId": "export_weekly_stock_csv_api_v2_weekly_stock_csv_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "week_start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Fecha de inicio de semana (lunes) YYYY-MM-DD",
+              "title": "Week Start"
+            },
+            "description": "Fecha de inicio de semana (lunes) YYYY-MM-DD"
+          },
+          {
+            "name": "categories",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "description": "IDs de categorías separados por coma",
+              "title": "Categories"
+            },
+            "description": "IDs de categorías separados por coma"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Read Root",
+        "operationId": "read_root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": { "type": "string" },
+                  "type": "object",
+                  "title": "Response Read Root  Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdjustmentLocationItem": {
+        "properties": {
+          "locacion_id": { "type": "integer", "title": "Locacion Id" },
+          "locacion_nombre": { "type": "string", "title": "Locacion Nombre" },
+          "ajustes_count": { "type": "integer", "title": "Ajustes Count" }
+        },
+        "type": "object",
+        "required": ["locacion_id", "locacion_nombre", "ajustes_count"],
+        "title": "AdjustmentLocationItem"
+      },
+      "AdjustmentProductItem": {
+        "properties": {
+          "producto_id": { "type": "integer", "title": "Producto Id" },
+          "producto_nombre": { "type": "string", "title": "Producto Nombre" },
+          "ajustes_count": { "type": "integer", "title": "Ajustes Count" }
+        },
+        "type": "object",
+        "required": ["producto_id", "producto_nombre", "ajustes_count"],
+        "title": "AdjustmentProductItem"
+      },
+      "AdjustmentsMonitorResponse": {
+        "properties": {
+          "total_adjustments": {
+            "type": "integer",
+            "title": "Total Adjustments"
+          },
+          "top_products": {
+            "items": { "$ref": "#/components/schemas/AdjustmentProductItem" },
+            "type": "array",
+            "title": "Top Products"
+          },
+          "top_locations": {
+            "items": { "$ref": "#/components/schemas/AdjustmentLocationItem" },
+            "type": "array",
+            "title": "Top Locations"
+          },
+          "days": { "type": "integer", "title": "Days" }
+        },
+        "type": "object",
+        "required": [
+          "total_adjustments",
+          "top_products",
+          "top_locations",
+          "days"
+        ],
+        "title": "AdjustmentsMonitorResponse"
+      },
+      "Body_login_access_token_api_v2_auth_token_post": {
+        "properties": {
+          "grant_type": {
+            "anyOf": [
+              { "type": "string", "pattern": "^password$" },
+              { "type": "null" }
+            ],
+            "title": "Grant Type"
+          },
+          "username": { "type": "string", "title": "Username" },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password"
+          },
+          "scope": { "type": "string", "title": "Scope", "default": "" },
+          "client_id": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "format": "password",
+            "title": "Client Secret"
+          }
+        },
+        "type": "object",
+        "required": ["username", "password"],
+        "title": "Body_login_access_token_api_v2_auth_token_post"
+      },
+      "CategoriaCreate": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true }
+        },
+        "type": "object",
+        "required": ["nombre"],
+        "title": "CategoriaCreate"
+      },
+      "CategoriaOut": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true },
+          "id": { "type": "integer", "title": "Id" }
+        },
+        "type": "object",
+        "required": ["nombre", "id"],
+        "title": "CategoriaOut"
+      },
+      "CategoriaUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }],
+            "title": "Nombre"
+          },
+          "activa": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Activa"
+          }
+        },
+        "type": "object",
+        "title": "CategoriaUpdate"
+      },
+      "DailyMovements": {
+        "properties": {
+          "monday": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Monday",
+            "default": 0
+          },
+          "tuesday": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Tuesday",
+            "default": 0
+          },
+          "wednesday": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Wednesday",
+            "default": 0
+          },
+          "thursday": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Thursday",
+            "default": 0
+          },
+          "friday": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Friday",
+            "default": 0
+          },
+          "saturday": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Saturday",
+            "default": 0
+          },
+          "sunday": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Sunday",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "DailyMovements",
+        "description": "Movimientos diarios de la semana"
+      },
+      "DashboardSummaryResponse": {
+        "properties": {
+          "total_movements_last_7d": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Movements Last 7D"
+          },
+          "distinct_products_moved_last_7d": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Distinct Products Moved Last 7D"
+          },
+          "usage_vs_ingress_ratio_last_7d": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MovementTypePercentage"
+            },
+            "type": "object",
+            "title": "Usage Vs Ingress Ratio Last 7D"
+          },
+          "adjustments_last_30d": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Adjustments Last 30D"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_movements_last_7d",
+          "distinct_products_moved_last_7d",
+          "usage_vs_ingress_ratio_last_7d",
+          "adjustments_last_30d"
+        ],
+        "title": "DashboardSummaryResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": { "$ref": "#/components/schemas/ValidationError" },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InventarioLocacion": {
+        "properties": {
+          "locacion_id": { "type": "integer", "title": "Locacion Id" },
+          "locacion_nombre": { "type": "string", "title": "Locacion Nombre" },
+          "activa": { "type": "boolean", "title": "Activa" },
+          "total_stock": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Total Stock"
+          },
+          "items": {
+            "items": { "$ref": "#/components/schemas/InventarioProducto" },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "locacion_id",
+          "locacion_nombre",
+          "activa",
+          "total_stock",
+          "items"
+        ],
+        "title": "InventarioLocacion"
+      },
+      "InventarioProducto": {
+        "properties": {
+          "producto_id": { "type": "integer", "title": "Producto Id" },
+          "producto_nombre": { "type": "string", "title": "Producto Nombre" },
+          "sku": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Sku"
+          },
+          "activo": { "type": "boolean", "title": "Activo" },
+          "uom_id": { "type": "integer", "title": "Uom Id" },
+          "uom_nombre": { "type": "string", "title": "Uom Nombre" },
+          "uom_abreviatura": { "type": "string", "title": "Uom Abreviatura" },
+          "stock": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Stock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "producto_id",
+          "producto_nombre",
+          "sku",
+          "activo",
+          "uom_id",
+          "uom_nombre",
+          "uom_abreviatura",
+          "stock"
+        ],
+        "title": "InventarioProducto"
+      },
+      "InventarioTotalDia": {
+        "properties": {
+          "fecha": { "type": "string", "format": "date", "title": "Fecha" },
+          "total_stock": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Total Stock"
+          },
+          "total_productos": { "type": "integer", "title": "Total Productos" },
+          "items": {
+            "items": { "$ref": "#/components/schemas/InventarioTotalProducto" },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": ["fecha", "total_stock", "total_productos", "items"],
+        "title": "InventarioTotalDia"
+      },
+      "InventarioTotalProducto": {
+        "properties": {
+          "producto_id": { "type": "integer", "title": "Producto Id" },
+          "producto_nombre": { "type": "string", "title": "Producto Nombre" },
+          "sku": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Sku"
+          },
+          "uom_id": { "type": "integer", "title": "Uom Id" },
+          "uom_nombre": { "type": "string", "title": "Uom Nombre" },
+          "uom_abreviatura": { "type": "string", "title": "Uom Abreviatura" },
+          "total_stock": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Total Stock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "producto_id",
+          "producto_nombre",
+          "sku",
+          "uom_id",
+          "uom_nombre",
+          "uom_abreviatura",
+          "total_stock"
+        ],
+        "title": "InventarioTotalProducto"
+      },
+      "LocacionCreate": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true }
+        },
+        "type": "object",
+        "required": ["nombre"],
+        "title": "LocacionCreate"
+      },
+      "LocacionOut": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true },
+          "id": { "type": "integer", "title": "Id" }
+        },
+        "type": "object",
+        "required": ["nombre", "id"],
+        "title": "LocacionOut"
+      },
+      "LocacionUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }],
+            "title": "Nombre"
+          },
+          "activa": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Activa"
+          }
+        },
+        "type": "object",
+        "title": "LocacionUpdate"
+      },
+      "MarcaCreate": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true }
+        },
+        "type": "object",
+        "required": ["nombre"],
+        "title": "MarcaCreate"
+      },
+      "MarcaOut": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true },
+          "id": { "type": "integer", "title": "Id" }
+        },
+        "type": "object",
+        "required": ["nombre", "id"],
+        "title": "MarcaOut"
+      },
+      "MarcaUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }],
+            "title": "Nombre"
+          },
+          "activa": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Activa"
+          }
+        },
+        "type": "object",
+        "title": "MarcaUpdate"
+      },
+      "MovementTypePercentage": {
+        "properties": {
+          "count": { "type": "integer", "minimum": 0.0, "title": "Count" },
+          "percentage": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Percentage"
+          }
+        },
+        "type": "object",
+        "required": ["count", "percentage"],
+        "title": "MovementTypePercentage"
+      },
+      "MovimientoCreate": {
+        "properties": {
+          "producto_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Producto Id"
+          },
+          "tipo": { "$ref": "#/components/schemas/TipoMovimiento" },
+          "from_locacion_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "From Locacion Id"
+          },
+          "to_locacion_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "To Locacion Id"
+          },
+          "persona_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Persona Id"
+          },
+          "proveedor_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Proveedor Id"
+          },
+          "cantidad": {
+            "anyOf": [
+              { "type": "number", "exclusiveMinimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,11}|(?=[\\d.]{1,15}0*$)\\d{0,11}\\.\\d{0,3}0*$)"
+              }
+            ],
+            "title": "Cantidad"
+          },
+          "nota": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Nota"
+          }
+        },
+        "type": "object",
+        "required": ["producto_id", "tipo", "cantidad"],
+        "title": "MovimientoCreate"
+      },
+      "MovimientoOut": {
+        "properties": {
+          "producto_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Producto Id"
+          },
+          "tipo": { "$ref": "#/components/schemas/TipoMovimiento" },
+          "from_locacion_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "From Locacion Id"
+          },
+          "to_locacion_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "To Locacion Id"
+          },
+          "persona_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Persona Id"
+          },
+          "proveedor_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Proveedor Id"
+          },
+          "cantidad": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,11}|(?=[\\d.]{1,15}0*$)\\d{0,11}\\.\\d{0,3}0*$)",
+            "title": "Cantidad"
+          },
+          "nota": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Nota"
+          },
+          "id": { "type": "integer", "title": "Id" },
+          "fecha": { "type": "string", "format": "date-time", "title": "Fecha" }
+        },
+        "type": "object",
+        "required": ["producto_id", "tipo", "cantidad", "id", "fecha"],
+        "title": "MovimientoOut"
+      },
+      "PersonaCreate": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true }
+        },
+        "type": "object",
+        "required": ["nombre"],
+        "title": "PersonaCreate"
+      },
+      "PersonaOut": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true },
+          "id": { "type": "integer", "title": "Id" }
+        },
+        "type": "object",
+        "required": ["nombre", "id"],
+        "title": "PersonaOut"
+      },
+      "PersonaUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }],
+            "title": "Nombre"
+          },
+          "activa": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Activa"
+          }
+        },
+        "type": "object",
+        "title": "PersonaUpdate"
+      },
+      "ProductoCreate": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "sku": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Sku"
+          },
+          "activo": { "type": "boolean", "title": "Activo", "default": true },
+          "marca_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Marca Id"
+          },
+          "categoria_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Categoria Id"
+          },
+          "uom_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Uom Id"
+          }
+        },
+        "type": "object",
+        "required": ["nombre", "uom_id"],
+        "title": "ProductoCreate"
+      },
+      "ProductoOut": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "sku": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Sku"
+          },
+          "activo": { "type": "boolean", "title": "Activo", "default": true },
+          "marca_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Marca Id"
+          },
+          "categoria_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Categoria Id"
+          },
+          "uom_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Uom Id"
+          },
+          "id": { "type": "integer", "title": "Id" }
+        },
+        "type": "object",
+        "required": ["nombre", "uom_id", "id"],
+        "title": "ProductoOut"
+      },
+      "ProductoUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }],
+            "title": "Nombre"
+          },
+          "sku": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Sku"
+          },
+          "activo": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Activo"
+          },
+          "marca_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Marca Id"
+          },
+          "categoria_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Categoria Id"
+          },
+          "uom_id": {
+            "anyOf": [
+              { "type": "integer", "exclusiveMinimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Uom Id"
+          }
+        },
+        "type": "object",
+        "title": "ProductoUpdate"
+      },
+      "ProveedorCreate": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true }
+        },
+        "type": "object",
+        "required": ["nombre"],
+        "title": "ProveedorCreate"
+      },
+      "ProveedorOut": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "activa": { "type": "boolean", "title": "Activa", "default": true },
+          "id": { "type": "integer", "title": "Id" }
+        },
+        "type": "object",
+        "required": ["nombre", "id"],
+        "title": "ProveedorOut"
+      },
+      "ProveedorUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }],
+            "title": "Nombre"
+          },
+          "activa": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Activa"
+          }
+        },
+        "type": "object",
+        "title": "ProveedorUpdate"
+      },
+      "RecentMovementItem": {
+        "properties": {
+          "id": { "type": "integer", "title": "Id" },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fecha"
+          },
+          "tipo": { "type": "string", "title": "Tipo" },
+          "producto_nombre": { "type": "string", "title": "Producto Nombre" },
+          "from_locacion_nombre": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "From Locacion Nombre"
+          },
+          "to_locacion_nombre": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "To Locacion Nombre"
+          },
+          "persona_nombre": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Persona Nombre"
+          },
+          "proveedor_nombre": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Proveedor Nombre"
+          },
+          "cantidad": { "type": "number", "title": "Cantidad" },
+          "nota": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Nota"
+          }
+        },
+        "type": "object",
+        "required": ["id", "fecha", "tipo", "producto_nombre", "cantidad"],
+        "title": "RecentMovementItem"
+      },
+      "RecentMovementsResponse": {
+        "properties": {
+          "items": {
+            "items": { "$ref": "#/components/schemas/RecentMovementItem" },
+            "type": "array",
+            "title": "Items"
+          },
+          "limit": { "type": "integer", "title": "Limit" },
+          "offset": { "type": "integer", "title": "Offset" }
+        },
+        "type": "object",
+        "required": ["items", "limit", "offset"],
+        "title": "RecentMovementsResponse"
+      },
+      "RegisterRequest": {
+        "properties": {
+          "tenant_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Tenant Name"
+          },
+          "tenant_slug": {
+            "anyOf": [
+              { "type": "string", "maxLength": 200, "minLength": 2 },
+              { "type": "null" }
+            ],
+            "title": "Tenant Slug"
+          },
+          "email": { "type": "string", "format": "email", "title": "Email" },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "full_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 255 },
+              { "type": "null" }
+            ],
+            "title": "Full Name"
+          }
+        },
+        "type": "object",
+        "required": ["tenant_name", "email", "password"],
+        "title": "RegisterRequest"
+      },
+      "StockByLocationItem": {
+        "properties": {
+          "locacion_id": { "type": "integer", "title": "Locacion Id" },
+          "locacion_nombre": { "type": "string", "title": "Locacion Nombre" },
+          "stock_total": { "type": "number", "title": "Stock Total" }
+        },
+        "type": "object",
+        "required": ["locacion_id", "locacion_nombre", "stock_total"],
+        "title": "StockByLocationItem"
+      },
+      "StockByLocationResponse": {
+        "properties": {
+          "items": {
+            "items": { "$ref": "#/components/schemas/StockByLocationItem" },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": ["items"],
+        "title": "StockByLocationResponse"
+      },
+      "StockItem": {
+        "properties": {
+          "producto_id": { "type": "integer", "title": "Producto Id" },
+          "locacion_id": { "type": "integer", "title": "Locacion Id" },
+          "stock": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Stock"
+          }
+        },
+        "type": "object",
+        "required": ["producto_id", "locacion_id", "stock"],
+        "title": "StockItem"
+      },
+      "TipoMovimiento": {
+        "type": "string",
+        "enum": ["ingreso", "traspaso", "uso", "ajuste"],
+        "title": "TipoMovimiento"
+      },
+      "Token": {
+        "properties": {
+          "access_token": { "type": "string", "title": "Access Token" },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": ["access_token"],
+        "title": "Token"
+      },
+      "TopCategoriesResponse": {
+        "properties": {
+          "items": {
+            "items": { "$ref": "#/components/schemas/TopCategoryItem" },
+            "type": "array",
+            "title": "Items"
+          },
+          "days": { "type": "integer", "title": "Days" },
+          "limit": { "type": "integer", "title": "Limit" }
+        },
+        "type": "object",
+        "required": ["items", "days", "limit"],
+        "title": "TopCategoriesResponse"
+      },
+      "TopCategoryItem": {
+        "properties": {
+          "categoria_id": { "type": "integer", "title": "Categoria Id" },
+          "categoria_nombre": { "type": "string", "title": "Categoria Nombre" },
+          "total_movimiento": { "type": "number", "title": "Total Movimiento" },
+          "movimientos_count": {
+            "type": "integer",
+            "title": "Movimientos Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categoria_id",
+          "categoria_nombre",
+          "total_movimiento",
+          "movimientos_count"
+        ],
+        "title": "TopCategoryItem"
+      },
+      "TopUsedProductItem": {
+        "properties": {
+          "producto_id": { "type": "integer", "title": "Producto Id" },
+          "producto_nombre": { "type": "string", "title": "Producto Nombre" },
+          "total_usado": { "type": "number", "title": "Total Usado" }
+        },
+        "type": "object",
+        "required": ["producto_id", "producto_nombre", "total_usado"],
+        "title": "TopUsedProductItem"
+      },
+      "TopUsedProductsResponse": {
+        "properties": {
+          "items": {
+            "items": { "$ref": "#/components/schemas/TopUsedProductItem" },
+            "type": "array",
+            "title": "Items"
+          },
+          "days": { "type": "integer", "title": "Days" },
+          "limit": { "type": "integer", "title": "Limit" }
+        },
+        "type": "object",
+        "required": ["items", "days", "limit"],
+        "title": "TopUsedProductsResponse"
+      },
+      "UOMCreate": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "abreviatura": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Abreviatura"
+          },
+          "descripcion": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Descripcion"
+          },
+          "activa": { "type": "boolean", "title": "Activa", "default": true }
+        },
+        "type": "object",
+        "required": ["nombre", "abreviatura"],
+        "title": "UOMCreate"
+      },
+      "UOMOut": {
+        "properties": {
+          "nombre": { "type": "string", "minLength": 1, "title": "Nombre" },
+          "abreviatura": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Abreviatura"
+          },
+          "descripcion": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Descripcion"
+          },
+          "activa": { "type": "boolean", "title": "Activa", "default": true },
+          "id": { "type": "integer", "title": "Id" }
+        },
+        "type": "object",
+        "required": ["nombre", "abreviatura", "id"],
+        "title": "UOMOut"
+      },
+      "UOMUpdate": {
+        "properties": {
+          "nombre": {
+            "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }],
+            "title": "Nombre"
+          },
+          "abreviatura": {
+            "anyOf": [
+              { "type": "string", "maxLength": 10, "minLength": 1 },
+              { "type": "null" }
+            ],
+            "title": "Abreviatura"
+          },
+          "descripcion": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Descripcion"
+          },
+          "activa": {
+            "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+            "title": "Activa"
+          }
+        },
+        "type": "object",
+        "title": "UOMUpdate"
+      },
+      "UserCreate": {
+        "properties": {
+          "email": { "type": "string", "format": "email", "title": "Email" },
+          "full_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 255 },
+              { "type": "null" }
+            ],
+            "title": "Full Name"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "is_superuser": {
+            "type": "boolean",
+            "title": "Is Superuser",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": ["email", "password"],
+        "title": "UserCreate"
+      },
+      "UserOut": {
+        "properties": {
+          "email": { "type": "string", "format": "email", "title": "Email" },
+          "full_name": {
+            "anyOf": [
+              { "type": "string", "maxLength": 255 },
+              { "type": "null" }
+            ],
+            "title": "Full Name"
+          },
+          "id": { "type": "integer", "title": "Id" },
+          "is_active": { "type": "boolean", "title": "Is Active" },
+          "is_superuser": { "type": "boolean", "title": "Is Superuser" },
+          "tenant_id": { "type": "integer", "title": "Tenant Id" }
+        },
+        "type": "object",
+        "required": ["email", "id", "is_active", "is_superuser", "tenant_id"],
+        "title": "UserOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      },
+      "WeeklyCategory": {
+        "properties": {
+          "category_id": { "type": "integer", "title": "Category Id" },
+          "category_name": { "type": "string", "title": "Category Name" },
+          "products": {
+            "items": { "$ref": "#/components/schemas/WeeklyProduct" },
+            "type": "array",
+            "title": "Products"
+          }
+        },
+        "type": "object",
+        "required": ["category_id", "category_name", "products"],
+        "title": "WeeklyCategory",
+        "description": "Categoría con sus productos y datos semanales"
+      },
+      "WeeklyInventoryDay": {
+        "properties": {
+          "date": { "type": "string", "format": "date", "title": "Date" },
+          "ingresos": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Ingresos"
+          },
+          "egresos": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Egresos"
+          },
+          "neto": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Neto"
+          },
+          "stock_end": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Stock End"
+          }
+        },
+        "type": "object",
+        "required": ["date", "ingresos", "egresos", "neto", "stock_end"],
+        "title": "WeeklyInventoryDay"
+      },
+      "WeeklyInventoryFilters": {
+        "properties": {
+          "categoria_ids": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Categoria Ids"
+          },
+          "producto_ids": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Producto Ids"
+          },
+          "include_zero": { "type": "boolean", "title": "Include Zero" }
+        },
+        "type": "object",
+        "required": ["categoria_ids", "producto_ids", "include_zero"],
+        "title": "WeeklyInventoryFilters"
+      },
+      "WeeklyInventoryItem": {
+        "properties": {
+          "producto_id": { "type": "integer", "title": "Producto Id" },
+          "producto_nombre": { "type": "string", "title": "Producto Nombre" },
+          "sku": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Sku"
+          },
+          "categoria_id": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Categoria Id"
+          },
+          "categoria_nombre": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Categoria Nombre"
+          },
+          "uom_id": { "type": "integer", "title": "Uom Id" },
+          "uom_nombre": { "type": "string", "title": "Uom Nombre" },
+          "uom_abreviatura": { "type": "string", "title": "Uom Abreviatura" },
+          "stock_inicial": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Stock Inicial"
+          },
+          "stock_final": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Stock Final"
+          },
+          "total_ingresos": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Total Ingresos"
+          },
+          "total_egresos": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Total Egresos"
+          },
+          "variation": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Variation"
+          },
+          "daily": {
+            "items": { "$ref": "#/components/schemas/WeeklyInventoryDay" },
+            "type": "array",
+            "title": "Daily"
+          }
+        },
+        "type": "object",
+        "required": [
+          "producto_id",
+          "producto_nombre",
+          "sku",
+          "categoria_id",
+          "categoria_nombre",
+          "uom_id",
+          "uom_nombre",
+          "uom_abreviatura",
+          "stock_inicial",
+          "stock_final",
+          "total_ingresos",
+          "total_egresos",
+          "variation",
+          "daily"
+        ],
+        "title": "WeeklyInventoryItem"
+      },
+      "WeeklyInventoryMeta": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "week_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Week End"
+          },
+          "filters": { "$ref": "#/components/schemas/WeeklyInventoryFilters" },
+          "totals": { "$ref": "#/components/schemas/WeeklyInventoryTotals" }
+        },
+        "type": "object",
+        "required": [
+          "generated_at",
+          "week_start",
+          "week_end",
+          "filters",
+          "totals"
+        ],
+        "title": "WeeklyInventoryMeta"
+      },
+      "WeeklyInventoryResponse": {
+        "properties": {
+          "meta": { "$ref": "#/components/schemas/WeeklyInventoryMeta" },
+          "items": {
+            "items": { "$ref": "#/components/schemas/WeeklyInventoryItem" },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": ["meta", "items"],
+        "title": "WeeklyInventoryResponse"
+      },
+      "WeeklyInventoryTotals": {
+        "properties": {
+          "productos": { "type": "integer", "title": "Productos" },
+          "stock_inicial": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Stock Inicial"
+          },
+          "stock_final": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Stock Final"
+          },
+          "total_ingresos": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Total Ingresos"
+          },
+          "total_egresos": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Total Egresos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "productos",
+          "stock_inicial",
+          "stock_final",
+          "total_ingresos",
+          "total_egresos"
+        ],
+        "title": "WeeklyInventoryTotals"
+      },
+      "WeeklyProduct": {
+        "properties": {
+          "id": { "type": "integer", "title": "Id" },
+          "name": { "type": "string", "title": "Name" },
+          "brand": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Brand"
+          },
+          "supplier": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Supplier"
+          },
+          "initial_stock": {
+            "type": "number",
+            "title": "Initial Stock",
+            "description": "Stock al inicio de la semana"
+          },
+          "daily_movements": { "$ref": "#/components/schemas/DailyMovements" },
+          "final_stock_realtime": {
+            "type": "number",
+            "title": "Final Stock Realtime",
+            "description": "Stock actual en tiempo real"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "initial_stock",
+          "daily_movements",
+          "final_stock_realtime"
+        ],
+        "title": "WeeklyProduct",
+        "description": "Producto con datos semanales"
+      },
+      "WeeklyStockResponse": {
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "title": "Week Start",
+            "description": "Fecha de inicio de semana (lunes) YYYY-MM-DD"
+          },
+          "categories": {
+            "items": { "$ref": "#/components/schemas/WeeklyCategory" },
+            "type": "array",
+            "title": "Categories"
+          }
+        },
+        "type": "object",
+        "required": ["week_start", "categories"],
+        "title": "WeeklyStockResponse",
+        "description": "Respuesta completa de stock semanal"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "type": "oauth2",
+        "flows": {
+          "password": { "scopes": {}, "tokenUrl": "/api/v2/auth/token" }
+        }
+      }
+    }
+  }
+}

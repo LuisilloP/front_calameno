@@ -28,7 +28,7 @@ describe("movementsApi", () => {
     expect(productos).toHaveLength(1);
     expect(productos[0].nombre).toBe("Manzanas");
     expect(global.fetch).toHaveBeenCalledWith(
-      "http://localhost:8000/api/v1/productos?skip=0&limit=500",
+      "http://localhost:8000/api/v2/productos/?skip=0&limit=500",
       expect.objectContaining({ method: "GET" })
     );
   });
@@ -53,7 +53,7 @@ describe("movementsApi", () => {
     const movimiento = await movementsApi.createMovimiento(payload);
     expect(movimiento.id).toBe(10);
     expect(global.fetch).toHaveBeenCalledWith(
-      "http://localhost:8000/api/v1/movimientos",
+      "http://localhost:8000/api/v2/movimientos/",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify(payload),

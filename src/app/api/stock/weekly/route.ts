@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { inventoryWeeklyDb } from "@/lib/db/inventory-weekly";
 import { inventoryWeeklyApi } from "@/services/inventoryWeeklyApi";
 import {
@@ -6,6 +7,7 @@ import {
   parseCategoryIds,
   shouldForceMock,
 } from "@/modules/inventory-weekly/server/params";
+import { AUTH_COOKIE_NAME } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,15 @@ const respond = (payload: unknown, source: string) =>
   });
 
 export async function GET(request: NextRequest) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) {
+    return NextResponse.json(
+      { message: "No autenticado." },
+      { status: 401 }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const categoriesParam = searchParams.get("categories");
   const weekStartParam = searchParams.get("weekStart");
@@ -46,6 +57,7 @@ export async function GET(request: NextRequest) {
       const data = await inventoryWeeklyApi.listWeeklyStock({
         categoryIds: categories,
         weekStart: weekStartIso,
+        authToken: token,
       });
       return respond(data, "backend");
     } catch (error) {

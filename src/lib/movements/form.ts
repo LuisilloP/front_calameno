@@ -23,6 +23,18 @@ export const MOVEMENT_TYPE_DEFINITIONS: Array<{
     description:
       "Descuenta stock desde la bodega central y permite etiquetar el punto de consumo.",
   },
+  {
+    value: "traspaso",
+    label: "Traspaso",
+    description:
+      "Mueve stock entre locaciones registrando origen y destino.",
+  },
+  {
+    value: "ajuste",
+    label: "Ajuste",
+    description:
+      "Corrige stock en una locacion especifica por diferencias de inventario.",
+  },
 ];
 
 export type MovementFormState = {

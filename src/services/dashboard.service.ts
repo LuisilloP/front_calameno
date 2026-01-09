@@ -1,9 +1,12 @@
+import { buildUrl } from "@/api/config";
+
 // Tipos para la API de FastAPI
 export interface MovimientoAPI {
   id: number;
-  created_at: string;
-  tipo: "INGRESO" | "EGRESO" | "MOVIMIENTO";
-  cantidad: number;
+  created_at?: string;
+  fecha?: string;
+  tipo: string;
+  cantidad: number | string;
   producto_id: number;
   from_locacion_id?: number | null;
   to_locacion_id?: number | null;
@@ -97,8 +100,6 @@ export interface DashboardResponse {
   endpoints_called: string[];
 }
 
-const API_BASE_URL = "http://localhost:8000/api/v1";
-
 // Umbrales por defecto
 const UMBRAL_CRITICO = 5;
 const UMBRAL_BAJO = 10;
@@ -108,7 +109,7 @@ export class DashboardService {
   private static endpointsCalled: string[] = [];
 
   private static async fetchAPI<T>(endpoint: string): Promise<T> {
-    const url = `${API_BASE_URL}${endpoint}`;
+    const url = buildUrl(endpoint);
     this.endpointsCalled.push(url);
 
     try {
@@ -164,8 +165,14 @@ export class DashboardService {
     return parseFloat(normalized) || 0;
   }
 
+  private static resolveMovementDate(mov: MovimientoAPI): string {
+    return mov.created_at ?? mov.fecha ?? "";
+  }
+
   private static formatDateLocal(isoDate: string): string {
+    if (!isoDate) return "";
     const date = new Date(isoDate);
+    if (Number.isNaN(date.getTime())) return isoDate;
     const day = date.getDate().toString().padStart(2, "0");
     const month = (date.getMonth() + 1).toString().padStart(2, "0");
     const hours = date.getHours().toString().padStart(2, "0");
@@ -188,7 +195,8 @@ export class DashboardService {
     // Ordenar movimientos por fecha (más antiguos primero)
     const movimientosOrdenados = [...movimientos].sort(
       (a, b) =>
-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        new Date(this.resolveMovementDate(a)).getTime() -
+        new Date(this.resolveMovementDate(b)).getTime()
     );
 
     // DEBUG: Log de movimientos antes de procesar
@@ -297,7 +305,8 @@ export class DashboardService {
       const movimientosRecientes = [...todosMovimientos]
         .sort(
           (a, b) =>
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+            new Date(this.resolveMovementDate(b)).getTime() -
+            new Date(this.resolveMovementDate(a)).getTime()
         )
         .slice(0, 10);
       // 4. Obtener datos maestros
@@ -328,6 +337,7 @@ export class DashboardService {
       // 6. Enriquecer movimientos recientes
       const itemsEnriquecidos: MovimientoEnriquecido[] =
         movimientosRecientes.map((mov) => {
+          const movementDate = this.resolveMovementDate(mov);
           const producto = productosMap.get(mov.producto_id);
           const fromLoc = mov.from_locacion_id
             ? locacionesMap.get(mov.from_locacion_id)
@@ -347,8 +357,8 @@ export class DashboardService {
 
           return {
             id: mov.id,
-            fecha: mov.created_at,
-            fecha_local: this.formatDateLocal(mov.created_at),
+            fecha: movementDate,
+            fecha_local: this.formatDateLocal(movementDate),
             producto_id: mov.producto_id,
             producto_nombre: producto?.nombre || "Desconocido",
             sku: producto?.sku || undefined,
@@ -395,7 +405,7 @@ export class DashboardService {
       fechaLimite8Semanas.setDate(fechaLimite8Semanas.getDate() - 56); // 8 semanas = 56 días
 
       const movimientos8Semanas = todosMovimientos.filter(
-        (m) => new Date(m.created_at) >= fechaLimite8Semanas
+        (m) => new Date(this.resolveMovementDate(m)) >= fechaLimite8Semanas
       );
 
       const egresosPorProducto = new Map<number, number>();

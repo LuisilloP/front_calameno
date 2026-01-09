@@ -49,13 +49,7 @@ const cn = (...classes: Array<string | undefined | null | false>) =>
 
 const formatUom = (producto?: ProductoCatalogItem) => {
   if (!producto) return "";
-  return (
-    producto.uom?.abreviatura ||
-    producto.uom?.nombre ||
-    producto.uom_abreviatura ||
-    producto.uom_nombre ||
-    (producto.uom_id ? `UOM ${producto.uom_id}` : "unidad")
-  );
+  return producto.uom_id ? `UOM ${producto.uom_id}` : "";
 };
 
 const formatMovementDate = (iso: string) => {
@@ -392,7 +386,6 @@ const MovementRegistrationPage = () => {
     return locaciones.data.map((loc) => ({
       id: loc.id,
       label: loc.nombre,
-      meta: loc.codigo ? `Código ${loc.codigo}` : undefined,
     }));
   }, [locaciones.data]);
 
@@ -411,15 +404,23 @@ const MovementRegistrationPage = () => {
 
   const centralLocationLabel =
     locacionesById.get(CENTRAL_LOCATION_ID) ?? CENTRAL_LOCATION_NAME;
-  const stockLocationId =
-    form.tipo === "ingreso"
-      ? CENTRAL_LOCATION_ID
-      : form.fromLocationId ?? CENTRAL_LOCATION_ID;
+  const stockLocationId = (() => {
+    if (form.tipo === "ingreso") return CENTRAL_LOCATION_ID;
+    if (form.fromLocationId) return form.fromLocationId;
+    if (form.tipo === "ajuste" && form.toLocationId) return form.toLocationId;
+    if (form.tipo === "traspaso" && form.toLocationId) return form.toLocationId;
+    return CENTRAL_LOCATION_ID;
+  })();
   const stockLocationLabel =
     locacionesById.get(stockLocationId) ??
     (stockLocationId === CENTRAL_LOCATION_ID
       ? centralLocationLabel
       : `Locacion ${stockLocationId}`);
+
+  const isIngreso = form.tipo === "ingreso";
+  const isUso = form.tipo === "uso";
+  const isTraspaso = form.tipo === "traspaso";
+  const isAjuste = form.tipo === "ajuste";
 
   const productosById = useMemo(() => {
     const map = new Map<number, string>();
@@ -569,7 +570,7 @@ const MovementRegistrationPage = () => {
               `ID ${movimiento.proveedor_id}`
             : undefined,
           nota: movimiento.nota || undefined,
-          fechaIso: movimiento.created_at,
+          fechaIso: movimiento.fecha,
         };
         setMovementAlert(alert);
       }
@@ -615,6 +616,35 @@ const MovementRegistrationPage = () => {
   };
 
   const isSubmitting = submitState === "submitting";
+  const resolveLocationLabel = (locationId?: number | null) =>
+    typeof locationId === "number"
+      ? locacionesById.get(locationId) ?? `ID ${locationId}`
+      : undefined;
+  const lastMovementSummary = lastMovement
+    ? (() => {
+        const fromLabel = resolveLocationLabel(lastMovement.from_locacion_id);
+        const toLabel = resolveLocationLabel(lastMovement.to_locacion_id);
+
+        switch (lastMovement.tipo) {
+          case "ingreso":
+            return `Ingreso registrado en ${
+              toLabel ?? centralLocationLabel
+            }`;
+          case "uso":
+            return lastMovement.to_locacion_id
+              ? `Consumido en ${toLabel}`
+              : "Uso sin destino etiquetado";
+          case "traspaso":
+            return `Traspaso de ${
+              fromLabel ?? "origen sin definir"
+            } a ${toLabel ?? "destino sin definir"}`;
+          case "ajuste":
+            return `Ajuste en ${toLabel ?? fromLabel ?? "locacion sin definir"}`;
+          default:
+            return "";
+        }
+      })()
+    : null;
   return (
     <main className="min-h-screen bg-[hsl(var(--surface))] p-6 text-[hsl(var(--foreground))] [button:cursor-pointer] [input:cursor-pointer]">
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
@@ -628,7 +658,7 @@ const MovementRegistrationPage = () => {
                 Registrar movimiento de inventario
               </h1>
               <p className="text-sm text-[hsl(var(--muted))]">
-                Controla ingresos y usos desde una sola
+                Controla ingresos, usos, traspasos y ajustes desde una sola
                 pantalla.
               </p>
             </div>
@@ -871,35 +901,90 @@ const MovementRegistrationPage = () => {
               </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <ReadOnlyLocationCard
-                label={
-                  form.tipo === "ingreso" ? "Ingreso en bodega" : "Bodega origen"
-                }
-                value={centralLocationLabel}
-                helperText={
-                  form.tipo === "ingreso"
-                    ? "Los ingresos suman stock solo en la bodega central."
-                    : "Todos los usos descuentan stock desde la bodega central."
-                }
-              />
-
-              {form.tipo === "ingreso" ? (
+            {(isIngreso || isUso) && (
+              <div className="grid gap-4 md:grid-cols-2">
                 <ReadOnlyLocationCard
-                  label="Destino del ingreso"
+                  label={isIngreso ? "Ingreso en bodega" : "Bodega origen"}
                   value={centralLocationLabel}
-                  helperText="El stock fisico vive en la bodega central."
+                  helperText={
+                    isIngreso
+                      ? "Los ingresos suman stock solo en la bodega central."
+                      : "Todos los usos descuentan stock desde la bodega central."
+                  }
                 />
-              ) : (
+
+                {isIngreso ? (
+                  <ReadOnlyLocationCard
+                    label="Destino del ingreso"
+                    value={centralLocationLabel}
+                    helperText="El stock fisico vive en la bodega central."
+                  />
+                ) : (
+                  <CatalogAutocomplete
+                    label="Donde se consumio (opcional)"
+                    placeholder="Ej. Cocina fria, Bar eventos"
+                    options={usoDestinationOptions}
+                    status={locaciones.status}
+                    value={form.toLocationId}
+                    disabled={locaciones.status !== "ready"}
+                    error={errors.toLocationId}
+                    helperText="Usos registran donde se gasto el producto sin afectar stock en esa locacion; el stock siempre vive en la bodega central."
+                    onChange={(value) =>
+                      setForm((current) => ({
+                        ...current,
+                        toLocationId: value,
+                      }))
+                    }
+                    onRetry={locaciones.reload}
+                  />
+                )}
+              </div>
+            )}
+
+            {(isTraspaso || isAjuste) && (
+              <div className="grid gap-4 md:grid-cols-2">
                 <CatalogAutocomplete
-                  label="Donde se consumio (opcional)"
-                  placeholder="Ej. Cocina fria, Bar eventos"
-                  options={usoDestinationOptions}
+                  label={
+                    isTraspaso
+                      ? "Locacion origen"
+                      : "Locacion origen (opcional)"
+                  }
+                  placeholder="Ej. Bodega central, Cocina fria"
+                  options={allLocationOptions}
+                  status={locaciones.status}
+                  value={form.fromLocationId}
+                  disabled={locaciones.status !== "ready"}
+                  error={errors.fromLocationId}
+                  helperText={
+                    isAjuste
+                      ? "Selecciona al menos una locacion para ajustar stock."
+                      : undefined
+                  }
+                  onChange={(value) =>
+                    setForm((current) => ({
+                      ...current,
+                      fromLocationId: value,
+                    }))
+                  }
+                  onRetry={locaciones.reload}
+                />
+                <CatalogAutocomplete
+                  label={
+                    isTraspaso
+                      ? "Locacion destino"
+                      : "Locacion destino (opcional)"
+                  }
+                  placeholder="Ej. Bodega central, Cocina fria"
+                  options={allLocationOptions}
                   status={locaciones.status}
                   value={form.toLocationId}
                   disabled={locaciones.status !== "ready"}
                   error={errors.toLocationId}
-                  helperText="Usos registran donde se gasto el producto sin afectar stock en esa locacion; el stock siempre vive en la bodega central."
+                  helperText={
+                    isTraspaso
+                      ? "Selecciona origen y destino distintos."
+                      : undefined
+                  }
                   onChange={(value) =>
                     setForm((current) => ({
                       ...current,
@@ -908,8 +993,8 @@ const MovementRegistrationPage = () => {
                   }
                   onRetry={locaciones.reload}
                 />
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="grid gap-4 md:grid-cols-2">
               <CatalogAutocomplete
@@ -1002,11 +1087,17 @@ const MovementRegistrationPage = () => {
                 Reglas vigentes
               </p>
               <ul className="mt-3 space-y-2 text-sm text-slate-300">
-                {form.tipo === "ingreso" && (
+                {isIngreso && (
                   <li>Se registra directo en la bodega central; no se define origen.</li>
                 )}
-                {form.tipo === "uso" && (
+                {isUso && (
                   <li>Descuenta desde la bodega central y puede etiquetar un destino logico opcional.</li>
+                )}
+                {isTraspaso && (
+                  <li>Requiere definir origen y destino distintos.</li>
+                )}
+                {isAjuste && (
+                  <li>Selecciona al menos una locacion para ajustar stock.</li>
                 )}
                 <li>Siempre validamos cantidades positivas con 3 decimales.</li>
               </ul>
@@ -1044,7 +1135,7 @@ const MovementRegistrationPage = () => {
                 </div>
                 <p className="mt-2 text-lg font-semibold text-white">
                   #{lastMovement.id} ·{" "}
-                  {formatMovementDate(lastMovement.created_at)}
+                  {formatMovementDate(lastMovement.fecha)}
                 </p>
                 <ul className="mt-2 space-y-1 text-xs text-emerald-200">
                   <li>
@@ -1053,16 +1144,7 @@ const MovementRegistrationPage = () => {
                       `ID ${lastMovement.producto_id}`}
                   </li>
                   <li>Cantidad: {lastMovement.cantidad}</li>
-                  <li>
-                    {lastMovement.tipo === "ingreso"
-                      ? `Ingreso registrado en ${centralLocationLabel}`
-                      : lastMovement.to_locacion_id
-                          ? `Consumido en ${
-                              locacionesById.get(lastMovement.to_locacion_id) ??
-                              `ID ${lastMovement.to_locacion_id}`
-                            }`
-                          : "Uso sin destino etiquetado"}
-                  </li>
+                  {lastMovementSummary && <li>{lastMovementSummary}</li>}
                   {lastMovement.persona_id && (
                     <li>Persona ID: {lastMovement.persona_id}</li>
                   )}

@@ -128,9 +128,7 @@ export const useDashboardData = () => {
           movementsRes.status === 'fulfilled' ? movementsRes.value.items ?? [] : undefined;
         const movementsTotal =
           movementsRes.status === 'fulfilled'
-            ? typeof movementsRes.value.total === 'number'
-              ? movementsRes.value.total
-              : (movementsRes.value.items ?? []).length
+            ? (movementsRes.value.items ?? []).length
             : undefined;
         const normalizedMovements = movementsItems?.map(normalizeMovement);
 

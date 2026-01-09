@@ -1,12 +1,13 @@
 import { runtimeEnv } from "@/config/env";
 
 const resolveBaseUrl = () => {
-  return runtimeEnv.baseUrl;
+  if (typeof window === "undefined") {
+    return runtimeEnv.baseUrl;
+  }
+  return "/api/backend";
 };
 
-export const BASE_URL = resolveBaseUrl();
-
 export const buildUrl = (path: string) => {
-  const cleanBase = BASE_URL;
+  const cleanBase = resolveBaseUrl();
   return `${cleanBase}${path.startsWith("/") ? path : `/${path}`}`;
 };

@@ -1,5 +1,5 @@
-const RAW_BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL ?? '{{BASE_URL}}').trim();
-const API_TOKEN = (process.env.NEXT_PUBLIC_API_TOKEN ?? '{{API_TOKEN}}').trim();
+import { buildUrl } from "@/api/config";
+
 const RAW_TIMEZONE =
   process.env.NEXT_PUBLIC_TIMEZONE_UI ??
   process.env.NEXT_PUBLIC_TIMEZONE ??
@@ -52,35 +52,27 @@ const toString = (value: unknown, fallback = '', field?: string): string => {
   return fallback;
 };
 
-const ensureBaseUrl = () => {
-  if (!RAW_BASE_URL || RAW_BASE_URL.includes('{{')) {
-    throw new Error(
-      '[DashboardAPI] NEXT_PUBLIC_BASE_URL no configurada. Define la variable de entorno o sustituye {{BASE_URL}}.'
-    );
-  }
-
-  return RAW_BASE_URL.endsWith('/') ? RAW_BASE_URL.slice(0, -1) : RAW_BASE_URL;
-};
-
-const buildUrl = (path: string, params?: FetchOptions['searchParams']): string => {
-  const base = ensureBaseUrl();
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  const url = new URL(`${base}${normalizedPath}`);
-
-  Object.entries(params ?? {}).forEach(([key, val]) => {
-    if (val !== undefined && val !== null && val !== '') {
-      url.searchParams.set(key, String(val));
+const buildRequestUrl = (
+  path: string,
+  params?: FetchOptions["searchParams"]
+): string => {
+  const base = buildUrl(path);
+  if (!params) return base;
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, val]) => {
+    if (val !== undefined && val !== null && val !== "") {
+      search.set(key, String(val));
     }
   });
-
-  return url.toString();
+  const query = search.toString();
+  return query ? `${base}?${query}` : base;
 };
 
 const wait = (attempt: number) =>
   new Promise((resolve) => setTimeout(resolve, 200 * 2 ** attempt));
 
 const fetchJson = async <T>(path: string, options: FetchOptions = {}): Promise<T> => {
-  const url = buildUrl(path, options.searchParams);
+  const url = buildRequestUrl(path, options.searchParams);
 
   const execute = async (attempt: number): Promise<T> => {
     const controller = new AbortController();
@@ -90,8 +82,7 @@ const fetchJson = async <T>(path: string, options: FetchOptions = {}): Promise<T
       const response = await fetch(url, {
         method: 'GET',
         headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${API_TOKEN}`,
+          Accept: "application/json",
         },
         signal: controller.signal,
       });
@@ -138,10 +129,7 @@ type UsageVsIngressItem = {
   percentage?: number;
 };
 
-type UsageVsIngressRatio = {
-  ingreso?: UsageVsIngressItem;
-  uso?: UsageVsIngressItem;
-};
+type UsageVsIngressRatio = Record<string, UsageVsIngressItem | undefined>;
 
 export interface DashboardSummaryResponse {
   total_movements_last_7d?: number;
@@ -165,7 +153,8 @@ export interface RecentMovementItemResponse {
 
 export interface RecentMovementsResponse {
   items?: RecentMovementItemResponse[];
-  total?: number;
+  limit?: number;
+  offset?: number;
 }
 
 export interface StockByLocationItemResponse {
@@ -288,8 +277,6 @@ export type RecentMovementsParams = {
   tipo?: string;
   locacion_id?: number;
   producto_id?: number;
-  fecha_desde?: string;
-  fecha_hasta?: string;
 };
 
 export type TopUsedParams = {

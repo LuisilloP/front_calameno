@@ -11,13 +11,22 @@ const DEFAULT_HEADERS: HeadersInit = {
 };
 
 const CATEGORIES_PATH =
-  process.env.INVENTORY_WEEKLY_CATEGORIES_PATH ?? "/categorias";
+  process.env.INVENTORY_WEEKLY_CATEGORIES_PATH ?? "/categorias/";
 const WEEKLY_STOCK_PATH =
   process.env.INVENTORY_WEEKLY_STOCK_PATH ?? "/stock/weekly";
 
+type SearchParamValue =
+  | string
+  | number
+  | boolean
+  | Array<string | number>
+  | undefined
+  | null;
+
 type FetchParams = {
-  searchParams?: Record<string, string | number | undefined>;
+  searchParams?: Record<string, SearchParamValue>;
   signal?: AbortSignal;
+  authToken?: string;
 };
 
 const resolveUrl = (path: string, params?: FetchParams["searchParams"]) => {
@@ -26,6 +35,13 @@ const resolveUrl = (path: string, params?: FetchParams["searchParams"]) => {
   const url = new URL(absolute);
   Object.entries(params).forEach(([key, value]) => {
     if (value === undefined || value === null || value === "") return;
+    if (Array.isArray(value)) {
+      value.forEach((entry) => {
+        if (entry === undefined || entry === null || entry === "") return;
+        url.searchParams.append(key, String(entry));
+      });
+      return;
+    }
     url.searchParams.set(key, String(value));
   });
   return url.toString();
@@ -36,9 +52,15 @@ const fetchJson = async <T>(
   options: FetchParams = {}
 ): Promise<T> => {
   const url = resolveUrl(path, options.searchParams);
+  const headers: HeadersInit = {
+    ...DEFAULT_HEADERS,
+    ...(options.authToken
+      ? { Authorization: `Bearer ${options.authToken}` }
+      : {}),
+  };
   const response = await fetch(url, {
     method: "GET",
-    headers: DEFAULT_HEADERS,
+    headers,
     cache: "no-store",
     signal: options.signal,
   });
@@ -74,10 +96,23 @@ const toString = (value: unknown, fallback = ""): string => {
   return fallback;
 };
 
+const computeStatus = (value: number): StockStatus => {
+  if (value >= 30) return "alto";
+  if (value >= 10) return "bajo";
+  return "critico";
+};
+
 const toStatus = (value: unknown): StockStatus => {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return computeStatus(value);
+  }
+  const numeric = toNumber(value, Number.NaN);
+  if (Number.isFinite(numeric)) {
+    return computeStatus(numeric);
+  }
   const normalized = toString(value, "alto").toLowerCase();
   if (normalized === "bajo" || normalized === "critico") {
-    return normalized;
+    return normalized as StockStatus;
   }
   return "alto";
 };
@@ -89,20 +124,36 @@ type BackendStockDay = {
 type BackendWeeklyProduct = {
   [key: string]: unknown;
   dias?: BackendStockDay[];
+  daily?: BackendStockDay[];
 };
 
-export const normalizeStockDay = (day: BackendStockDay) => ({
-  fecha: toString(day.fecha ?? day.date ?? day.dia ?? "", ""),
-  stock: toNumber(day.stock ?? day.valor ?? day.quantity, 0),
-  estado: toStatus(day.estado ?? day.status),
-});
+type BackendWeeklyResponse = {
+  items?: BackendWeeklyProduct[];
+};
+
+export const normalizeStockDay = (day: BackendStockDay) => {
+  const stockValue =
+    day.stock ??
+    day.stock_end ??
+    day.stock_final ??
+    day.valor ??
+    day.quantity;
+  return {
+    fecha: toString(day.fecha ?? day.date ?? day.dia ?? "", ""),
+    stock: toNumber(stockValue, 0),
+    estado: toStatus(day.estado ?? day.status ?? stockValue),
+  };
+};
 
 export const normalizeWeeklyProduct = (
   item: BackendWeeklyProduct
 ): WeeklyStockProduct => {
-  const dias = Array.isArray(item.dias)
-    ? item.dias.map(normalizeStockDay)
+  const sourceDays = Array.isArray(item.dias)
+    ? item.dias
+    : Array.isArray(item.daily)
+    ? item.daily
     : [];
+  const dias = sourceDays.map(normalizeStockDay);
   return {
     productoId: toNumber(
       item.productoId ?? item.producto_id ?? item.id ?? item.product_id,
@@ -117,7 +168,7 @@ export const normalizeWeeklyProduct = (
       "Producto sin nombre"
     ),
     categoriaId: toNumber(
-      item.categoriaId ?? item.categoria_id ?? item.category_id ?? 0, 
+      item.categoriaId ?? item.categoria_id ?? item.category_id ?? 0,
       0
     ),
     dias: dias.filter((day) => day.fecha.length > 0),
@@ -136,9 +187,13 @@ export const normalizeInventoryCategory = (
 });
 
 export const inventoryWeeklyApi = {
-  async listCategories(signal?: AbortSignal): Promise<InventoryCategory[]> {
+  async listCategories(options?: {
+    signal?: AbortSignal;
+    authToken?: string;
+  }): Promise<InventoryCategory[]> {
     const categories = await fetchJson<BackendCategory[]>(CATEGORIES_PATH, {
-      signal,
+      signal: options?.signal,
+      authToken: options?.authToken,
     });
     return (categories ?? []).map(normalizeInventoryCategory).sort((a, b) =>
       a.nombre.localeCompare(b.nombre, "es")
@@ -148,6 +203,7 @@ export const inventoryWeeklyApi = {
     categoryIds: number[];
     weekStart: string;
     signal?: AbortSignal;
+    authToken?: string;
   }): Promise<WeeklyStockProduct[]> {
     const safeCategories = Array.from(
       new Set(params.categoryIds.filter((id) => Number.isFinite(id) && id > 0))
@@ -163,13 +219,19 @@ export const inventoryWeeklyApi = {
       );
     }
     const searchParams = {
-      categories: safeCategories.join(","),
-      weekStart: normalizedWeek,
+      start_date: normalizedWeek,
+      categoria_id: safeCategories,
     };
-    const products = await fetchJson<BackendWeeklyProduct[]>(WEEKLY_STOCK_PATH, {
+    const response = await fetchJson<
+      BackendWeeklyResponse | BackendWeeklyProduct[]
+    >(WEEKLY_STOCK_PATH, {
       searchParams,
       signal: params.signal,
+      authToken: params.authToken,
     });
-    return (products ?? []).map(normalizeWeeklyProduct);
+    const items = Array.isArray(response)
+      ? response
+      : (response?.items ?? []);
+    return items.map(normalizeWeeklyProduct);
   },
 };

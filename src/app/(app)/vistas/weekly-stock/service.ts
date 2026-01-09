@@ -1,16 +1,21 @@
 /**
  * Servicios API para vistas de stock semanal
  */
-import { WeeklyStockResponse, Category } from './types';
+import { buildUrl } from "@/api/config";
+import { WeeklyStockResponse, Category } from "./types";
 
-const API_BASE = 'http://localhost:8000/api/v1';
+const authHeaders: HeadersInit = {};
 
 export const WeeklyStockService = {
   /**
    * Obtiene lista de categorías
    */
   async getCategories(): Promise<Category[]> {
-    const response = await fetch(`${API_BASE}/categorias/`);
+    const response = await fetch(buildUrl("/categorias/"), {
+      headers: {
+        ...authHeaders,
+      },
+    });
     if (!response.ok) {
       throw new Error('Error obteniendo categorías');
     }
@@ -33,7 +38,12 @@ export const WeeklyStockService = {
     }
 
     const response = await fetch(
-      `${API_BASE}/weekly-stock?${params.toString()}`
+      `${buildUrl("/weekly-stock")}?${params.toString()}`,
+      {
+        headers: {
+          ...authHeaders,
+        },
+      }
     );
 
     if (!response.ok) {
@@ -55,7 +65,7 @@ export const WeeklyStockService = {
       params.append('categories', categoryIds.join(','));
     }
 
-    return `${API_BASE}/weekly-stock/csv?${params.toString()}`;
+    return `${buildUrl("/weekly-stock/csv")}?${params.toString()}`;
   },
 
   /**

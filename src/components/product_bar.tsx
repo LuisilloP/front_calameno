@@ -15,6 +15,7 @@ import {
   PackagePlusIcon,
   TagIcon,
   TruckIcon,
+  UserCircle,
   Users2,
 } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -41,7 +42,13 @@ export default function ProductSidebar() {
         id: "dashboard",
         label: "Panel principal",
         icon: LayoutDashboardIcon,
-        href: "/",
+        href: "/dashboard",
+      },
+      {
+        id: "cuenta",
+        label: "Mi cuenta",
+        icon: UserCircle,
+        href: "/cuenta",
       },
       {
         id: "insights",
@@ -142,6 +149,7 @@ export default function ProductSidebar() {
         name: "Producto desarrollado",
         avatarSrc: "/new_logo.png",
         caption: "bledev-tech & LuisilloP",
+        href: "/cuenta",
       },
     };
   }, [handleThemeToggle, resolvedTheme]);
