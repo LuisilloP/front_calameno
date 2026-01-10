@@ -19,6 +19,7 @@ import {
   Users2,
 } from "lucide-react";
 import { useTheme } from "next-themes";
+import { branding } from "@/config/branding";
 
 
 export default function ProductSidebar() {
@@ -121,10 +122,11 @@ export default function ProductSidebar() {
     return {
       variant: resolvedTheme,
       brand: {
-        name: "Calameno Inventario",
-        tagline: "Operaciones en tiempo real",
-        badge: "MVP",
-        badgeHref: "#",
+        name: branding.name,
+        tagline: branding.tagline,
+        badge: branding.badge,
+        badgeHref: branding.badgeHref,
+        headerImageSrc: branding.headerImageSrc,
       },
       onThemeToggle: handleThemeToggle,
       currentTheme: resolvedTheme,
@@ -146,9 +148,9 @@ export default function ProductSidebar() {
         },
       ],
       user: {
-        name: "Producto desarrollado",
-        avatarSrc: "/new_logo.png",
-        caption: "bledev-tech & LuisilloP",
+        name: branding.supportName,
+        avatarSrc: branding.supportAvatarSrc,
+        caption: branding.supportCaption,
         href: "/cuenta",
       },
     };

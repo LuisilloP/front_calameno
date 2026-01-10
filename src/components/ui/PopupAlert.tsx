@@ -10,7 +10,7 @@ export type MovementAlertData = {
   cantidad: number | string;
   unidad?: string;
   locacionDestino?: string; // ingreso o destino de uso
-  locacionOrigen?: string; // bodega central en usos
+  locacionOrigen?: string; // bodega origen en usos
   persona?: string;
   proveedor?: string;
   nota?: string;
@@ -63,14 +63,8 @@ export function PopupAlert({ data, onClose, autoCloseMs = 6000 }: PopupAlertProp
   const heading = isIngreso
     ? "Producto ingresado correctamente"
     : "Producto egresado correctamente";
-  const locacionLabel = isIngreso
-    ? data.locacionDestino
-    : data.locacionDestino ?? data.locacionOrigen;
-  const locacionPrefix = isIngreso
-    ? "Bodega destino"
-    : data.locacionDestino
-        ? "Consumido en"
-        : "Bodega origen";
+  const originLabel = data.locacionOrigen;
+  const destinationLabel = data.locacionDestino;
 
   const accentBorder = isIngreso
     ? "border-[hsla(var(--success)/0.6)]"
@@ -113,10 +107,25 @@ export function PopupAlert({ data, onClose, autoCloseMs = 6000 }: PopupAlertProp
             <span className="font-semibold">Cantidad:</span> {data.cantidad}{" "}
             {data.unidad ? <span className="text-[hsl(var(--muted))]">({data.unidad})</span> : null}
           </p>
-          {locacionLabel && (
-            <p>
-              <span className="font-semibold">{locacionPrefix}:</span> {locacionLabel}
-            </p>
+          {isIngreso ? (
+            destinationLabel && (
+              <p>
+                <span className="font-semibold">Bodega destino:</span> {destinationLabel}
+              </p>
+            )
+          ) : (
+            <>
+              {originLabel && (
+                <p>
+                  <span className="font-semibold">Bodega origen:</span> {originLabel}
+                </p>
+              )}
+              {destinationLabel && (
+                <p>
+                  <span className="font-semibold">Consumido en:</span> {destinationLabel}
+                </p>
+              )}
+            </>
           )}
           {data.persona && (
             <p>

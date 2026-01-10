@@ -10,6 +10,7 @@ import { CategoryMultiSelect } from "./CategoryMultiSelect";
 import { WeeklyGrid } from "./WeeklyGrid";
 import { getWeekDates, normalizeIsoToMonday } from "../utils/date";
 import * as XLSX from "xlsx";
+import { branding } from "@/config/branding";
 
 type InventoryWeeklyClientProps = {
   initialCategories: InventoryCategory[];
@@ -133,7 +134,7 @@ export const InventoryWeeklyClient = ({
       <header className="space-y-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.4em] text-[hsl(var(--muted-strong))]">
-            Calameno Insights
+            {branding.insightsLabel}
           </p>
           <div className="mt-1 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <h1 className="text-3xl font-semibold text-[hsl(var(--foreground))]">

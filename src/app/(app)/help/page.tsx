@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { CENTRAL_LOCATION_NAME } from "@/config/warehouse";
 
 const Card = ({
   title,
@@ -40,7 +41,7 @@ export default function HelpPage() {
               Agrega <strong>proveedores</strong> y <strong>personas</strong> (quien consume).
             </li>
             <li>
-              Define <strong>locaciones</strong> (Bodega Calameno, Barra, Cocina, Camara fria, etc.).
+              Define <strong>locaciones</strong> ({CENTRAL_LOCATION_NAME}, Barra, Cocina, Camara fria, etc.).
             </li>
             <li>
               Da de alta los <strong>productos</strong> con SKU, unidad, categoria, marca y proveedor.
@@ -70,14 +71,17 @@ export default function HelpPage() {
         </Card>
 
         <Card title="Registrar movimientos">
-          <p>Menu: Registro de movimientos. Todo descuenta o suma en la Bodega Calameno.</p>
+          <p>
+            Menu: Registro de movimientos. Los ingresos suman stock en la bodega seleccionada y los usos descuentan del stock
+            de la bodega de origen.
+          </p>
           <ul className="list-disc space-y-1 pl-4">
             <li>
-              <strong>Ingreso:</strong> producto, cantidad, proveedor y nota (opcional). Suma stock en Bodega Calameno.
+              <strong>Ingreso:</strong> producto, cantidad, proveedor y nota (opcional). Suma stock en la bodega seleccionada.
             </li>
             <li>
-              <strong>Uso:</strong> producto, cantidad y locacion donde se consume (Barra, Cocina, etc.). Descuenta del stock
-              central; la locacion es solo referencia.
+              <strong>Uso:</strong> producto, cantidad, bodega de origen y locacion donde se consume (Barra, Cocina, etc.).
+              Descuenta del stock de la bodega de origen; la locacion es solo referencia.
             </li>
             
           </ul>

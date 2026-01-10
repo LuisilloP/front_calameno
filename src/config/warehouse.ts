@@ -21,7 +21,7 @@ const resolveCentralLocationName = () => {
   if (trimmed) {
     return trimmed;
   }
-  return "Bodega Calameno";
+  return "Bodega Central";
 };
 
 export const CENTRAL_LOCATION_ID = parseCentralLocationId();

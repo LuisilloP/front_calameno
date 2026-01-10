@@ -13,8 +13,8 @@ export default function EgresarProductosPage() {
       </h1>
       <div className="text-muted-foreground">
         <p>
-          Formulario para registrar usos: descuentan stock de la bodega central
-          y opcionalmente etiquetan dónde se consumió el producto.
+          Formulario para registrar usos: descuentan stock de la bodega de
+          origen y opcionalmente etiquetan dónde se consumió el producto.
         </p>
       </div>
       <div className="mt-4">
@@ -26,6 +26,7 @@ export default function EgresarProductosPage() {
               producto: "Producto demo",
               cantidad: 3.5,
               unidad: "kg",
+              locacionOrigen: "Bodega central",
               locacionDestino: "Cocina Fria",
               fechaIso: new Date().toISOString(),
               nota: "Uso para preparación de menú",

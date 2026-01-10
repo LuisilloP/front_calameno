@@ -2,10 +2,6 @@ import {
   MovementType,
   MovimientoCreatePayload,
 } from "@/services/movementsApi";
-import {
-  CENTRAL_LOCATION_ID,
-  CENTRAL_LOCATION_NAME,
-} from "@/config/warehouse";
 
 export const MOVEMENT_TYPE_DEFINITIONS: Array<{
   value: MovementType;
@@ -15,13 +11,13 @@ export const MOVEMENT_TYPE_DEFINITIONS: Array<{
   {
     value: "ingreso",
     label: "Ingreso",
-    description: `Suma stock directamente en ${CENTRAL_LOCATION_NAME}.`,
+    description: "Suma stock en la bodega seleccionada.",
   },
   {
     value: "uso",
     label: "Uso",
     description:
-      "Descuenta stock desde la bodega central y permite etiquetar el punto de consumo.",
+      "Descuenta stock desde la bodega de origen y permite etiquetar el punto de consumo.",
   },
   {
     value: "traspaso",
@@ -78,7 +74,7 @@ export const resolveMovementRules = (tipo: MovementType): MovementRules => {
     case "ingreso":
       return {
         allowFrom: false,
-        allowTo: false,
+        allowTo: true,
         requiresFrom: false,
         requiresTo: true,
         requiresAnyLocation: false,
@@ -88,7 +84,7 @@ export const resolveMovementRules = (tipo: MovementType): MovementRules => {
       };
     case "uso":
       return {
-        allowFrom: false,
+        allowFrom: true,
         allowTo: true,
         requiresFrom: true,
         requiresTo: false,
@@ -201,28 +197,6 @@ export const validateMovementForm = (
     errors.toLocationId = "Origen y destino deben ser distintos.";
   }
 
-  if (form.tipo === "ingreso") {
-    if (form.toLocationId !== CENTRAL_LOCATION_ID) {
-      errors.toLocationId = `Todos los ingresos llegan a ${CENTRAL_LOCATION_NAME}.`;
-    }
-    if (
-      form.fromLocationId &&
-      form.fromLocationId !== CENTRAL_LOCATION_ID
-    ) {
-      errors.fromLocationId = `El origen para ingresos es siempre ${CENTRAL_LOCATION_NAME}.`;
-    }
-  }
-
-  if (form.tipo === "uso") {
-    if (form.fromLocationId !== CENTRAL_LOCATION_ID) {
-      errors.fromLocationId = `Los usos siempre salen de ${CENTRAL_LOCATION_NAME}.`;
-    }
-    if (form.toLocationId === CENTRAL_LOCATION_ID) {
-      errors.toLocationId =
-        "El destino de uso debe ser distinto a la bodega central.";
-    }
-  }
-
   const isValid = Object.keys(errors).length === 0;
   return { isValid, errors, quantity: parsedQty };
 };
@@ -249,14 +223,14 @@ export const buildMovimientoPayload = (
     return {
       ...basePayload,
       from_locacion_id: null,
-      to_locacion_id: CENTRAL_LOCATION_ID,
+      to_locacion_id: form.toLocationId ?? null,
     };
   }
 
   if (form.tipo === "uso") {
     const payload: MovimientoCreatePayload = {
       ...basePayload,
-      from_locacion_id: CENTRAL_LOCATION_ID,
+      from_locacion_id: form.fromLocationId ?? null,
     };
     if (typeof form.toLocationId === "number") {
       payload.to_locacion_id = form.toLocationId;

@@ -91,14 +91,14 @@ export default function RegisterPage() {
           <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
             <Input
               label="Nombre del tenant"
-              placeholder="Ej. Calameno SpA"
+              placeholder="Ej. Mi Empresa SpA"
               value={tenantName}
               onChange={setTenantName}
               required
             />
             <Input
               label="Slug (opcional)"
-              placeholder="calameno"
+              placeholder="mi-empresa"
               value={tenantSlug}
               onChange={setTenantSlug}
             />

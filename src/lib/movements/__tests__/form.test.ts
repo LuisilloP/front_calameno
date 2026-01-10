@@ -12,7 +12,7 @@ const baseForm: MovementFormState = {
   productoId: 10,
   quantity: "5",
   fromLocationId: undefined,
-  toLocationId: CENTRAL_LOCATION_ID,
+  toLocationId: CENTRAL_LOCATION_ID + 1,
   personaId: undefined,
   proveedorId: undefined,
   nota: "",
@@ -62,23 +62,29 @@ describe("movement form validation", () => {
       toLocationId: undefined,
     });
     expect(usoSinOrigen.isValid).toBe(false);
-    expect(usoSinOrigen.errors.fromLocationId).toMatch(/salen de/i);
+    expect(usoSinOrigen.errors.fromLocationId).toMatch(/locacion origen/i);
 
-    const usoDestinoCentral = validateMovementForm({
+    const usoConLocaciones = validateMovementForm({
       ...baseForm,
       tipo: "uso",
-      fromLocationId: CENTRAL_LOCATION_ID,
-      toLocationId: CENTRAL_LOCATION_ID,
+      fromLocationId: CENTRAL_LOCATION_ID + 2,
+      toLocationId: CENTRAL_LOCATION_ID + 3,
     });
-    expect(usoDestinoCentral.isValid).toBe(false);
-    expect(usoDestinoCentral.errors.toLocationId).toMatch(/destino/i);
+    expect(usoConLocaciones.isValid).toBe(true);
 
-    const ingresoIncorrecto = validateMovementForm({
+    const ingresoSinDestino = validateMovementForm({
+      ...baseForm,
+      toLocationId: undefined,
+    });
+    expect(ingresoSinDestino.isValid).toBe(false);
+    expect(ingresoSinDestino.errors.toLocationId).toMatch(/destino/i);
+
+    const ingresoEnOtraBodega = validateMovementForm({
       ...baseForm,
       toLocationId: 999,
     });
-    expect(ingresoIncorrecto.isValid).toBe(false);
-    expect(ingresoIncorrecto.errors.toLocationId).toMatch(/ingresos/i);
+    expect(ingresoEnOtraBodega.isValid).toBe(true);
+    expect(ingresoEnOtraBodega.errors.toLocationId).toBeUndefined();
   });
 
   it("construye el payload compatible con el backend", () => {
@@ -97,7 +103,7 @@ describe("movement form validation", () => {
       tipo: "ingreso",
       producto_id: baseForm.productoId,
       cantidad: 2.345,
-      to_locacion_id: CENTRAL_LOCATION_ID,
+      to_locacion_id: baseForm.toLocationId,
       nota: null,
     });
   });
@@ -106,7 +112,7 @@ describe("movement form validation", () => {
     const validation = validateMovementForm({
       ...baseForm,
       tipo: "uso",
-      fromLocationId: CENTRAL_LOCATION_ID,
+      fromLocationId: CENTRAL_LOCATION_ID + 1,
       toLocationId: undefined,
     });
     expect(validation.isValid).toBe(true);
@@ -115,18 +121,20 @@ describe("movement form validation", () => {
       {
         ...baseForm,
         tipo: "uso",
-        fromLocationId: CENTRAL_LOCATION_ID,
+        fromLocationId: CENTRAL_LOCATION_ID + 1,
         toLocationId: undefined,
       },
       validation.quantity
     );
-    expect(payload.from_locacion_id).toBe(CENTRAL_LOCATION_ID);
+    expect(payload.from_locacion_id).toBe(CENTRAL_LOCATION_ID + 1);
     expect("to_locacion_id" in payload).toBe(false);
   });
 
   it("conoce las reglas por tipo", () => {
     expect(resolveMovementRules("ingreso").requiresTo).toBe(true);
     expect(resolveMovementRules("ingreso").allowFrom).toBe(false);
+    expect(resolveMovementRules("ingreso").allowTo).toBe(true);
+    expect(resolveMovementRules("uso").allowFrom).toBe(true);
     expect(resolveMovementRules("uso").requiresFrom).toBe(true);
     expect(resolveMovementRules("uso").allowTo).toBe(true);
     expect(resolveMovementRules("traspaso").requiresBothDistinct).toBe(true);

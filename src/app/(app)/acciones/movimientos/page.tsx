@@ -281,7 +281,7 @@ const initialFormState: MovementFormState = {
   productoId: undefined,
   quantity: "",
   fromLocationId: undefined,
-  toLocationId: CENTRAL_LOCATION_ID,
+  toLocationId: undefined,
   personaId: undefined,
   proveedorId: undefined,
   nota: "",
@@ -391,9 +391,7 @@ const MovementRegistrationPage = () => {
 
   const usoDestinationOptions = useMemo<CatalogOption[] | undefined>(() => {
     if (!allLocationOptions) return undefined;
-    return allLocationOptions.filter(
-      (loc) => loc.id !== CENTRAL_LOCATION_ID
-    );
+    return allLocationOptions;
   }, [allLocationOptions]);
 
   const locacionesById = useMemo(() => {
@@ -405,17 +403,19 @@ const MovementRegistrationPage = () => {
   const centralLocationLabel =
     locacionesById.get(CENTRAL_LOCATION_ID) ?? CENTRAL_LOCATION_NAME;
   const stockLocationId = (() => {
-    if (form.tipo === "ingreso") return CENTRAL_LOCATION_ID;
+    if (form.tipo === "ingreso") return form.toLocationId;
     if (form.fromLocationId) return form.fromLocationId;
     if (form.tipo === "ajuste" && form.toLocationId) return form.toLocationId;
     if (form.tipo === "traspaso" && form.toLocationId) return form.toLocationId;
     return CENTRAL_LOCATION_ID;
   })();
-  const stockLocationLabel =
-    locacionesById.get(stockLocationId) ??
-    (stockLocationId === CENTRAL_LOCATION_ID
-      ? centralLocationLabel
-      : `Locacion ${stockLocationId}`);
+  const hasStockLocation = typeof stockLocationId === "number";
+  const stockLocationLabel = hasStockLocation
+    ? locacionesById.get(stockLocationId) ??
+      (stockLocationId === CENTRAL_LOCATION_ID
+        ? centralLocationLabel
+        : `Locacion ${stockLocationId}`)
+    : "bodega seleccionada";
 
   const isIngreso = form.tipo === "ingreso";
   const isUso = form.tipo === "uso";
@@ -461,7 +461,7 @@ const MovementRegistrationPage = () => {
   /* eslint-disable react-hooks/set-state-in-effect */
   // Sincroniza con la API de stock cuando cambia el producto seleccionado.
   useEffect(() => {
-    if (!form.productoId) {
+    if (!form.productoId || typeof stockLocationId !== "number") {
       setStockInfo({ status: "idle" });
       return;
     }
@@ -505,12 +505,6 @@ const MovementRegistrationPage = () => {
       };
       if (tipo === "ingreso") {
         next.fromLocationId = undefined;
-        next.toLocationId = CENTRAL_LOCATION_ID;
-      } else if (tipo === "uso") {
-        next.fromLocationId = CENTRAL_LOCATION_ID;
-        if (next.toLocationId === CENTRAL_LOCATION_ID) {
-          next.toLocationId = undefined;
-        }
       }
       return next;
     });
@@ -543,24 +537,24 @@ const MovementRegistrationPage = () => {
       setErrors({});
       setSubmitState("success");
       // Build alert data
-      if (movimiento.tipo === "ingreso" || movimiento.tipo === "uso") {
-        const destinoLabel = movimiento.to_locacion_id
-          ? locacionesById.get(movimiento.to_locacion_id) ??
-            `ID ${movimiento.to_locacion_id}`
-          : undefined;
-        const alert: MovementAlertData = {
-          tipo: movimiento.tipo === "ingreso" ? "ingreso" : "uso",
-          producto:
-            productosById.get(movimiento.producto_id) ??
-            `ID ${movimiento.producto_id}`,
-          cantidad: movimiento.cantidad,
-          unidad: productUnitLabel || undefined,
-          locacionDestino:
-            movimiento.tipo === "ingreso"
-              ? destinoLabel ?? centralLocationLabel
-              : destinoLabel,
-          locacionOrigen:
-            movimiento.tipo === "uso" ? centralLocationLabel : undefined,
+        if (movimiento.tipo === "ingreso" || movimiento.tipo === "uso") {
+          const destinoLabel = movimiento.to_locacion_id
+            ? locacionesById.get(movimiento.to_locacion_id) ??
+              `ID ${movimiento.to_locacion_id}`
+            : undefined;
+          const origenLabel = movimiento.from_locacion_id
+            ? locacionesById.get(movimiento.from_locacion_id) ??
+              `ID ${movimiento.from_locacion_id}`
+            : undefined;
+          const alert: MovementAlertData = {
+            tipo: movimiento.tipo === "ingreso" ? "ingreso" : "uso",
+            producto:
+              productosById.get(movimiento.producto_id) ??
+              `ID ${movimiento.producto_id}`,
+            cantidad: movimiento.cantidad,
+            unidad: productUnitLabel || undefined,
+            locacionDestino: destinoLabel,
+            locacionOrigen: movimiento.tipo === "uso" ? origenLabel : undefined,
           persona: movimiento.persona_id
             ? personasById.get(movimiento.persona_id) ??
               `ID ${movimiento.persona_id}`
@@ -591,10 +585,11 @@ const MovementRegistrationPage = () => {
   const validateStockForUse = (quantity?: number): MovementFormErrors => {
     if (form.tipo !== "uso") return {};
 
+    const originLabel = stockLocationLabel;
     if (stockInfo.status !== "ready" || typeof stockInfo.value !== "number") {
       return {
         form:
-          "No pudimos validar el stock disponible en bodega central. Recarga el producto antes de registrar el uso.",
+          `No pudimos validar el stock disponible en ${originLabel}. Recarga el producto antes de registrar el uso.`,
       };
     }
 
@@ -602,7 +597,7 @@ const MovementRegistrationPage = () => {
     if (available <= 1) {
       return {
         quantity:
-          "El stock es menor o igual a 1 en la bodega central. No puedes registrar este uso.",
+          `El stock es menor o igual a 1 en ${originLabel}. No puedes registrar este uso.`,
       };
     }
 
@@ -628,12 +623,17 @@ const MovementRegistrationPage = () => {
         switch (lastMovement.tipo) {
           case "ingreso":
             return `Ingreso registrado en ${
-              toLabel ?? centralLocationLabel
+              toLabel ?? "destino sin definir"
             }`;
           case "uso":
-            return lastMovement.to_locacion_id
-              ? `Consumido en ${toLabel}`
-              : "Uso sin destino etiquetado";
+            if (lastMovement.to_locacion_id) {
+              return `Uso desde ${
+                fromLabel ?? "origen sin definir"
+              } -> ${toLabel ?? "destino sin definir"}`;
+            }
+            return `Uso desde ${
+              fromLabel ?? "origen sin definir"
+            } (sin destino etiquetado)`;
           case "traspaso":
             return `Traspaso de ${
               fromLabel ?? "origen sin definir"
@@ -805,28 +805,36 @@ const MovementRegistrationPage = () => {
 
             {form.productoId && (
               <div className="mt-1 flex items-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs text-slate-300">
-                <span className="text-slate-200 text-sm">
-                  Stock en {stockLocationLabel}:
-                </span>
-                {stockInfo.status === "loading" && (
-                  <span className="inline-flex items-center gap-1 text-slate-400">
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    Consultando...
-                  </span>
-                )}
-                {stockInfo.status === "error" && (
-                  <span className="text-amber-300">
-                    {stockInfo.error ?? "No se pudo obtener stock."}
-                  </span>
-                )}
-                {stockInfo.status === "ready" && (
-                  <span className="font-semibold text-slate-100 text-sm ">
-                    {typeof stockInfo.value === "number"
-                      ? stockInfo.value.toLocaleString("es-CL", {
-                          minimumFractionDigits: 0,
-                          maximumFractionDigits: 0,
-                        })
-                      : "Sin dato"}
+                {hasStockLocation ? (
+                  <>
+                    <span className="text-slate-200 text-sm">
+                      Stock en {stockLocationLabel}:
+                    </span>
+                    {stockInfo.status === "loading" && (
+                      <span className="inline-flex items-center gap-1 text-slate-400">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        Consultando...
+                      </span>
+                    )}
+                    {stockInfo.status === "error" && (
+                      <span className="text-amber-300">
+                        {stockInfo.error ?? "No se pudo obtener stock."}
+                      </span>
+                    )}
+                    {stockInfo.status === "ready" && (
+                      <span className="font-semibold text-slate-100 text-sm ">
+                        {typeof stockInfo.value === "number"
+                          ? stockInfo.value.toLocaleString("es-CL", {
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0,
+                            })
+                          : "Sin dato"}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-slate-400">
+                    Selecciona una bodega para consultar stock.
                   </span>
                 )}
               </div>
@@ -903,21 +911,49 @@ const MovementRegistrationPage = () => {
 
             {(isIngreso || isUso) && (
               <div className="grid gap-4 md:grid-cols-2">
-                <ReadOnlyLocationCard
-                  label={isIngreso ? "Ingreso en bodega" : "Bodega origen"}
-                  value={centralLocationLabel}
-                  helperText={
-                    isIngreso
-                      ? "Los ingresos suman stock solo en la bodega central."
-                      : "Todos los usos descuentan stock desde la bodega central."
-                  }
-                />
-
                 {isIngreso ? (
                   <ReadOnlyLocationCard
-                    label="Destino del ingreso"
-                    value={centralLocationLabel}
-                    helperText="El stock fisico vive en la bodega central."
+                    label="Origen del ingreso"
+                    value="Proveedor / externo"
+                    helperText="No se registra bodega de origen."
+                  />
+                ) : (
+                  <CatalogAutocomplete
+                    label="Bodega origen"
+                    placeholder="Ej. Bodega central, Cocina fria"
+                    options={allLocationOptions}
+                    status={locaciones.status}
+                    value={form.fromLocationId}
+                    disabled={locaciones.status !== "ready"}
+                    error={errors.fromLocationId}
+                    helperText="Selecciona la bodega de donde se descuenta el stock."
+                    onChange={(value) =>
+                      setForm((current) => ({
+                        ...current,
+                        fromLocationId: value,
+                      }))
+                    }
+                    onRetry={locaciones.reload}
+                  />
+                )}
+
+                {isIngreso ? (
+                  <CatalogAutocomplete
+                    label="Bodega destino"
+                    placeholder="Ej. Bodega central, Cocina fria"
+                    options={allLocationOptions}
+                    status={locaciones.status}
+                    value={form.toLocationId}
+                    disabled={locaciones.status !== "ready"}
+                    error={errors.toLocationId}
+                    helperText="Los ingresos suman stock en la bodega seleccionada."
+                    onChange={(value) =>
+                      setForm((current) => ({
+                        ...current,
+                        toLocationId: value,
+                      }))
+                    }
+                    onRetry={locaciones.reload}
                   />
                 ) : (
                   <CatalogAutocomplete
@@ -928,7 +964,7 @@ const MovementRegistrationPage = () => {
                     value={form.toLocationId}
                     disabled={locaciones.status !== "ready"}
                     error={errors.toLocationId}
-                    helperText="Usos registran donde se gasto el producto sin afectar stock en esa locacion; el stock siempre vive en la bodega central."
+                    helperText="Usos registran donde se gasto el producto sin afectar stock en esa locacion."
                     onChange={(value) =>
                       setForm((current) => ({
                         ...current,
@@ -1088,10 +1124,10 @@ const MovementRegistrationPage = () => {
               </p>
               <ul className="mt-3 space-y-2 text-sm text-slate-300">
                 {isIngreso && (
-                  <li>Se registra directo en la bodega central; no se define origen.</li>
+                  <li>Se registra en la bodega seleccionada; no se define origen.</li>
                 )}
                 {isUso && (
-                  <li>Descuenta desde la bodega central y puede etiquetar un destino logico opcional.</li>
+                  <li>Descuenta desde la bodega de origen y puede etiquetar un destino logico opcional.</li>
                 )}
                 {isTraspaso && (
                   <li>Requiere definir origen y destino distintos.</li>

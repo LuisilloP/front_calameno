@@ -1,4 +1,4 @@
-# Calameno Inventario — Frontend
+# Inventario SaaS - Frontend
 
 Frontend en Next.js 16/React 19 + TypeScript para operar el inventario: panel semanal, registro de movimientos y CRUD administrativos. Usa App Router con proveedores globales (tema, React Query y toasts).
 
@@ -16,7 +16,8 @@ La arquitectura esta orientada a features en `src/modules/*` (inventory-weekly, 
 - `NEXT_PUBLIC_API_TOKEN`: bearer opcional para el dashboard.
 - `NEXT_PUBLIC_API_URL` y `NEXT_PUBLIC_TEST_TOKEN`: API y token para graficos.
 - `NEXT_PUBLIC_TIMEZONE_UI`/`NEXT_PUBLIC_TIMEZONE`: zona horaria para formateo del dashboard.
-- `NEXT_PUBLIC_CENTRAL_LOCATION_ID|NAME`: bodega central (fallback 1 y "Bodega Calameno"), parseados en `src/config/warehouse.ts`.
+- `NEXT_PUBLIC_CENTRAL_LOCATION_ID|NAME`: bodega central (fallback 1 y "Bodega Central"), parseados en `src/config/warehouse.ts`.
+- `NEXT_PUBLIC_BRAND_NAME`, `NEXT_PUBLIC_BRAND_DESCRIPTION`, `NEXT_PUBLIC_BRAND_TAGLINE`, `NEXT_PUBLIC_BRAND_BADGE`, `NEXT_PUBLIC_BRAND_BADGE_HREF`, `NEXT_PUBLIC_BRAND_INSIGHTS_LABEL`, `NEXT_PUBLIC_BRAND_SUPPORT_NAME`, `NEXT_PUBLIC_BRAND_SUPPORT_CAPTION`, `NEXT_PUBLIC_BRAND_AVATAR_SRC`, `NEXT_PUBLIC_BRAND_HEADER_IMAGE`: personalizacion de branding en `src/config/branding.ts`.
 - `INVENTORY_WEEKLY_FORCE_MOCK`, `INVENTORY_WEEKLY_CATEGORIES_PATH`, `INVENTORY_WEEKLY_STOCK_PATH`: controlan la fuente de datos del inventario semanal.
 
 ## UX/UI y tema

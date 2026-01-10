@@ -1,6 +1,6 @@
 import { runtimeEnv } from "@/config/env";
 
-export const AUTH_COOKIE_NAME = "calameno_auth";
+export const AUTH_COOKIE_NAME = "inventory_auth";
 
 export const AUTH_COOKIE_OPTIONS = {
   httpOnly: true,

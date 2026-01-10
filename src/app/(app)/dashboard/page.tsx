@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { useDashboardData } from '@/hooks/useDashboardData';
-import { CENTRAL_LOCATION_NAME } from '@/config/warehouse';
 
 type KpiCardProps = {
   label: string;
@@ -320,7 +319,7 @@ const DashboardInventarioMVP: React.FC = () => {
               </div>
               </div>
             <p className="text-[9px] text-slate-500">
-              Solo la bodega central refleja existencias; los destinos de uso son contextuales.
+              Los ingresos impactan la bodega destino; los usos descuentan stock desde la bodega de origen.
             </p>
             <div className="flex flex-wrap items-center gap-2 text-slate-400">
               <span className="text-[9px] uppercase tracking-wide">Rango de fechas (frontend)</span>
@@ -413,11 +412,17 @@ const DashboardInventarioMVP: React.FC = () => {
                 const hasTo = mov.toLocation && mov.toLocation !== '-';
                 const locationLabel =
                   mov.type === 'uso'
-                    ? hasTo
-                      ? `Consumido en ${mov.toLocation}`
-                      : 'Uso sin destino etiquetado'
+                    ? hasFrom && hasTo
+                      ? `Uso: ${mov.fromLocation} -> ${mov.toLocation}`
+                      : hasFrom
+                        ? `Uso desde ${mov.fromLocation}`
+                        : hasTo
+                          ? `Consumido en ${mov.toLocation}`
+                          : 'Uso sin origen ni destino'
                     : mov.type === 'ingreso'
-                      ? `Ingreso en ${CENTRAL_LOCATION_NAME}`
+                      ? hasTo
+                        ? `Ingreso en ${mov.toLocation}`
+                        : 'Ingreso sin destino'
                       : `${hasFrom ? mov.fromLocation : '-'} -> ${hasTo ? mov.toLocation : '-'}`;
 
                 return (

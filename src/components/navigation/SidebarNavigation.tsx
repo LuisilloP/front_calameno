@@ -57,6 +57,7 @@ type SidebarBrand = {
   badge?: string;
   badgeHref?: string;
   href?: string;
+  headerImageSrc?: string;
 };
 
 type VariantTokens = {
@@ -185,6 +186,15 @@ export function SidebarNavigation({
   currentTheme = "light",
 }: SidebarNavigationProps) {
   const tokens = variantTokens[variant];
+  const headerStyle = brand.headerImageSrc
+    ? {
+        backgroundImage: `linear-gradient(135deg, rgba(0,0,0,0.38), rgba(0,0,0,0.18)), url("${brand.headerImageSrc}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center 10%",
+        backgroundRepeat: "no-repeat",
+        backgroundBlendMode: "overlay",
+      }
+    : undefined;
 
   return (
     <aside
@@ -198,14 +208,7 @@ export function SidebarNavigation({
     >
       <header
         className={mergeClassNames("flex flex-col gap-6 p-6", tokens.header)}
-        style={{
-          backgroundImage:
-            'linear-gradient(135deg, rgba(0,0,0,0.38), rgba(0,0,0,0.18)), url("/new_logo.png")',
-          backgroundSize: "cover",
-          backgroundPosition: "center 10%",
-          backgroundRepeat: "no-repeat",
-          backgroundBlendMode: "overlay",
-        }}
+        style={headerStyle}
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
